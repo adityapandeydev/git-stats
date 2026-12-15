@@ -22,18 +22,18 @@
         </clipPath>
     </defs>
     <rect class="bar-bg" x="25" y="52" width="350" height="10" rx="5"/>
-<g clip-path="url(#bar-clip)" class="bar-container"><rect x="25.00" y="52" width="98.28" height="10" fill="#dea584" class="bar-segment"><title>Rust: 28.08%</title></rect><rect x="123.28" y="52" width="94.84" height="10" fill="#3178c6" class="bar-segment"><title>TypeScript: 27.10%</title></rect><rect x="218.11" y="52" width="55.27" height="10" fill="#3572A5" class="bar-segment"><title>Python: 15.79%</title></rect><rect x="273.38" y="52" width="51.89" height="10" fill="#00ADD8" class="bar-segment"><title>Go: 14.83%</title></rect><rect x="325.27" y="52" width="15.44" height="10" fill="#b07219" class="bar-segment"><title>Java: 4.41%</title></rect><rect x="340.71" y="52" width="14.92" height="10" fill="#5e5086" class="bar-segment"><title>Haskell: 4.26%</title></rect><rect x="355.63" y="52" width="9.51" height="10" fill="#ec915c" class="bar-segment"><title>Zig: 2.72%</title></rect><rect x="365.14" y="52" width="4.21" height="10" fill="#f34b7d" class="bar-segment"><title>C++: 1.20%</title></rect><rect x="369.35" y="52" width="2.43" height="10" fill="#000080" class="bar-segment"><title>Lua: 0.70%</title></rect><rect x="371.78" y="52" width="1.00" height="10" fill="#012456" class="bar-segment"><title>PowerShell: 0.28%</title></rect><rect x="372.78" y="52" width="1.00" height="10" fill="#555555" class="bar-segment"><title>C: 0.21%</title></rect><rect x="373.78" y="52" width="1.00" height="10" fill="#89e051" class="bar-segment"><title>Shell: 0.16%</title></rect><rect x="374.78" y="52" width="1.00" height="10" fill="#ff4c1f" class="bar-segment"><title>Mojo: 0.15%</title></rect><rect x="375.78" y="52" width="1.00" height="10" fill="#7355dd" class="bar-segment"><title>C#: 0.11%</title></rect></g><g class="animate-item" style="animation-delay: 100ms;">
+<g clip-path="url(#bar-clip)" class="bar-container"><rect x="25.00" y="52" width="98.14" height="10" fill="#dea584" class="bar-segment"><title>Rust: 28.04%</title></rect><rect x="123.14" y="52" width="95.21" height="10" fill="#3178c6" class="bar-segment"><title>TypeScript: 27.20%</title></rect><rect x="218.34" y="52" width="55.19" height="10" fill="#3572A5" class="bar-segment"><title>Python: 15.77%</title></rect><rect x="273.53" y="52" width="51.82" height="10" fill="#00ADD8" class="bar-segment"><title>Go: 14.80%</title></rect><rect x="325.35" y="52" width="15.42" height="10" fill="#b07219" class="bar-segment"><title>Java: 4.41%</title></rect><rect x="340.76" y="52" width="14.89" height="10" fill="#5e5086" class="bar-segment"><title>Haskell: 4.26%</title></rect><rect x="355.66" y="52" width="9.50" height="10" fill="#ec915c" class="bar-segment"><title>Zig: 2.71%</title></rect><rect x="365.16" y="52" width="4.20" height="10" fill="#f34b7d" class="bar-segment"><title>C++: 1.20%</title></rect><rect x="369.36" y="52" width="2.43" height="10" fill="#000080" class="bar-segment"><title>Lua: 0.69%</title></rect><rect x="371.79" y="52" width="1.00" height="10" fill="#012456" class="bar-segment"><title>PowerShell: 0.28%</title></rect><rect x="372.79" y="52" width="1.00" height="10" fill="#555555" class="bar-segment"><title>C: 0.21%</title></rect><rect x="373.79" y="52" width="1.00" height="10" fill="#89e051" class="bar-segment"><title>Shell: 0.16%</title></rect><rect x="374.79" y="52" width="1.00" height="10" fill="#ff4c1f" class="bar-segment"><title>Mojo: 0.15%</title></rect><rect x="375.79" y="52" width="1.00" height="10" fill="#7355dd" class="bar-segment"><title>C#: 0.11%</title></rect></g><g class="animate-item" style="animation-delay: 100ms;">
 <circle cx="30.0" cy="97.5" r="4.5" fill="#dea584"/>
-<text x="41.0" y="102.0" class="lang-name">Rust</text><text x="185.0" y="102.0" text-anchor="end" class="lang-pct">28.08%</text>
+<text x="41.0" y="102.0" class="lang-name">Rust</text><text x="185.0" y="102.0" text-anchor="end" class="lang-pct">28.04%</text>
 </g><g class="animate-item" style="animation-delay: 140ms;">
 <circle cx="30.0" cy="136.5" r="4.5" fill="#3178c6"/>
-<text x="41.0" y="141.0" class="lang-name">TypeScript</text><text x="185.0" y="141.0" text-anchor="end" class="lang-pct">27.10%</text>
+<text x="41.0" y="141.0" class="lang-name">TypeScript</text><text x="185.0" y="141.0" text-anchor="end" class="lang-pct">27.20%</text>
 </g><g class="animate-item" style="animation-delay: 180ms;">
 <circle cx="30.0" cy="175.5" r="4.5" fill="#3572A5"/>
-<text x="41.0" y="180.0" class="lang-name">Python</text><text x="185.0" y="180.0" text-anchor="end" class="lang-pct">15.79%</text>
+<text x="41.0" y="180.0" class="lang-name">Python</text><text x="185.0" y="180.0" text-anchor="end" class="lang-pct">15.77%</text>
 </g><g class="animate-item" style="animation-delay: 220ms;">
 <circle cx="30.0" cy="214.5" r="4.5" fill="#00ADD8"/>
-<text x="41.0" y="219.0" class="lang-name">Go</text><text x="185.0" y="219.0" text-anchor="end" class="lang-pct">14.83%</text>
+<text x="41.0" y="219.0" class="lang-name">Go</text><text x="185.0" y="219.0" text-anchor="end" class="lang-pct">14.80%</text>
 </g><g class="animate-item" style="animation-delay: 260ms;">
 <circle cx="30.0" cy="253.5" r="4.5" fill="#b07219"/>
 <text x="41.0" y="258.0" class="lang-name">Java</text><text x="185.0" y="258.0" text-anchor="end" class="lang-pct">4.41%</text>
@@ -42,13 +42,13 @@
 <text x="41.0" y="297.0" class="lang-name">Haskell</text><text x="185.0" y="297.0" text-anchor="end" class="lang-pct">4.26%</text>
 </g><g class="animate-item" style="animation-delay: 340ms;">
 <circle cx="30.0" cy="331.5" r="4.5" fill="#ec915c"/>
-<text x="41.0" y="336.0" class="lang-name">Zig</text><text x="185.0" y="336.0" text-anchor="end" class="lang-pct">2.72%</text>
+<text x="41.0" y="336.0" class="lang-name">Zig</text><text x="185.0" y="336.0" text-anchor="end" class="lang-pct">2.71%</text>
 </g><g class="animate-item" style="animation-delay: 380ms;">
 <circle cx="205.0" cy="97.5" r="4.5" fill="#f34b7d"/>
 <text x="216.0" y="102.0" class="lang-name">C++</text><text x="360.0" y="102.0" text-anchor="end" class="lang-pct">1.20%</text>
 </g><g class="animate-item" style="animation-delay: 420ms;">
 <circle cx="205.0" cy="136.5" r="4.5" fill="#000080"/>
-<text x="216.0" y="141.0" class="lang-name">Lua</text><text x="360.0" y="141.0" text-anchor="end" class="lang-pct">0.70%</text>
+<text x="216.0" y="141.0" class="lang-name">Lua</text><text x="360.0" y="141.0" text-anchor="end" class="lang-pct">0.69%</text>
 </g><g class="animate-item" style="animation-delay: 460ms;">
 <circle cx="205.0" cy="175.5" r="4.5" fill="#012456"/>
 <text x="216.0" y="180.0" class="lang-name">PowerShell</text><text x="360.0" y="180.0" text-anchor="end" class="lang-pct">0.28%</text>
