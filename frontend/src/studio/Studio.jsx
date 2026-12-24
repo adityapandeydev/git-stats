@@ -7,16 +7,19 @@ import { DEFAULT_CONFIG, normalizeConfig, validUsername } from '../services/prof
 import { fetchUserData } from '../services/githubApi'
 import { loadEngine } from '../services/engine'
 import { DEMO_DATA } from '../services/demo'
+import { upgradeSaved } from '../services/layoutOps'
 import { readStored, writeStored } from '../hooks'
 
-const STORAGE_KEY = 'gitstats-studio-v2'
+const STORAGE_KEY = 'gitstats-studio-v3'
+const OLD_STORAGE_KEY = 'gitstats-studio-v2'
 const browserOffset = () => Math.round(-new Date().getTimezoneOffset() / 15) / 4
 
 function initialState() {
-  const saved = readStored(STORAGE_KEY, null)
+  const current = readStored(STORAGE_KEY, null)
+  const saved = current || readStored(OLD_STORAGE_KEY, null)
   const params = new URLSearchParams(location.search)
   let config
-  try { config = normalizeConfig(saved?.config || { ...DEFAULT_CONFIG, options: { ...DEFAULT_CONFIG.options, timezone: browserOffset() } }) }
+  try { config = !current && saved?.config ? upgradeSaved(saved.config) : normalizeConfig(saved?.config || { ...DEFAULT_CONFIG, options: { ...DEFAULT_CONFIG.options, timezone: browserOffset() } }) }
   catch { config = normalizeConfig(DEFAULT_CONFIG) }
   // `past` holds earlier configs for undo; it isn't saved.
   return { config, past: [], editedAt: 0, username: params.get('user') || (typeof saved?.username === 'string' ? saved.username : '') }

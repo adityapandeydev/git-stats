@@ -83,6 +83,7 @@ export const DEFAULT_CONFIG = {
 /** Ready-made layouts. None of them leaves a gap. */
 export const PRESETS = [
   { id: 'all', name: 'Everything', layout: DEFAULT_CONFIG.layout },
+  { id: 'five', name: 'Top five', layout: [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }, { type: 'pair', cards: ['rhythm', 'velocity'] }] },
   { id: 'essentials', name: 'Essentials', layout: [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }] },
   { id: 'showcase', name: 'Showcase', layout: [{ type: 'wide', cards: ['streak'] }, { type: 'pair', cards: ['stats', 'languages'] }, { type: 'wide', cards: ['rhythm'] }] },
   { id: 'code', name: 'Code first', layout: [{ type: 'stack', side: 'left', cards: ['radar', 'velocity', 'languages'] }, { type: 'wide', cards: ['milestones'] }] },
@@ -204,12 +205,29 @@ export function rowImages(config) {
 }
 
 /** One SVG holding the three cards of a stack. `svgOf(id)` may return nothing. */
-export function composeGroup(row, svgOf) {
+export const composeGroup = (row, svgOf) => composeRows([{ ...row, type: 'stack' }], svgOf)
+
+/** One SVG holding several rows below each other, all on the same grid. */
+export function composeRows(rows, svgOf) {
   const { width, height } = CELL
-  const left = row.side === 'left', small = left ? width : 0
-  const [top, bottom, tall] = row.cards
-  const place = (id, x, y) => (svgOf(id) || '').replace('<svg ', `<svg x="${x}" y="${y}" `)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2 * width} ${2 * height}" width="${2 * width}" height="${2 * height}" role="img">${place(top, small, 0)}${place(bottom, small, height)}${place(tall, left ? 0 : width, 0)}</svg>`
+  let y = 0
+  const parts = []
+  const place = (id, x, top) => { if (id) parts.push((svgOf(id) || '').replace('<svg ', `<svg x="${x}" y="${top}" `)) }
+  for (const row of rows) {
+    const [first, second, tall] = row.cards
+    if (row.type === 'stack') {
+      const left = row.side === 'left', small = left ? width : 0
+      place(first, small, y)
+      place(second, small, y + height)
+      place(tall, left ? 0 : width, y)
+      y += 2 * height
+    } else {
+      place(first, 0, y)
+      if (row.type === 'pair') place(second, width, y)
+      y += height
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2 * width} ${y}" width="${2 * width}" height="${y}" role="img">${parts.join('')}</svg>`
 }
 
 /**

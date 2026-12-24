@@ -13,7 +13,7 @@ export const PAGES = [
       </Section>
       <Section title="Three steps">
         <ol className="steps-list">
-          <li><div><strong>Profile.</strong> Pick a look, 3D or 2D, and enter your GitHub username. Without a token, only languages and Developer DNA can preview your real data. The others are marked <em>Sample</em> and use your data once you publish.</div></li>
+          <li><div><strong>Profile.</strong> Pick a look (3D, 2D or both mixed) and enter your GitHub username. Without a token, only languages and Developer DNA can preview your real data. The others are marked <em>Sample</em> and use your data once you publish.</div></li>
           <li><div><strong>Design.</strong> Start from a ready-made layout or drag cards into rows, then pick a theme and adjust card settings. Undo takes back any change. Switch to <em>On GitHub</em> to see the exact result at desktop and phone widths.</div></li>
           <li><div><strong>Publish.</strong> Studio opens GitHub with the workflow file already filled in. Click <em>Commit changes</em>. Your cards appear a minute or two later.</div></li>
         </ol>
@@ -67,7 +67,7 @@ export const PAGES = [
           <tr><td>2D</td><td>The same ideas as flat, graphic shapes.</td></tr>
           <tr><td>Classic</td><td>The original, more compact cards.</td></tr>
         </tbody></table>
-        <p style={{ marginTop: 12 }}>To mix 2D and 3D, select a card on the layout and choose its own style in the settings. Classic can't be mixed, because its cards have a different shape.</p>
+        <p style={{ marginTop: 12 }}>To combine 2D and 3D, choose <strong>Mixed</strong>, or use the 3D and 2D buttons on any card of your layout. Classic can't be mixed, because its cards have a different shape.</p>
       </Section>
       <Section title="Changing your design later">
         <ol className="steps-list">

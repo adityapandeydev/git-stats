@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isListed, toggleName } from '../src/services/cardRequest.js'
-import { addRow, autoPlace, canPlace, deleteRow, findCard, moveRow, applyPreset, placeCard, removeCard, swapSides, switchStyle } from '../src/services/layoutOps.js'
-import { DEFAULT_CONFIG, PRESETS, normalizeConfig, placedCards, rowImages } from '../src/services/profileConfig.js'
+import { addRow, autoPlace, canPlace, deleteRow, findCard, moveRow, LOOKS, applyLook, applyPreset, lookOf, upgradeSaved, placeCard, removeCard, swapSides, switchStyle } from '../src/services/layoutOps.js'
+import { DEFAULT_CONFIG, PRESETS, cardStyle, normalizeConfig, placedCards, rowImages } from '../src/services/profileConfig.js'
 
 const base = () => [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }, { type: 'pair', cards: ['radar', null] }, { type: 'wide', cards: ['milestones'] }]
 
@@ -79,6 +79,31 @@ test('language chips add and remove names from the filter', () => {
   assert.equal(toggleName('html, CSS', 'HTML'), 'CSS')
   assert.equal(toggleName('CSS', 'Jupyter Notebook'), 'CSS, Jupyter Notebook')
   assert.ok(isListed(' css ,qml', 'CSS') && !isListed('css', 'C'))
+})
+
+test('mixed look spreads 3D cards, survives layouts and keeps the grid', () => {
+  const five = applyPreset(normalizeConfig(DEFAULT_CONFIG), PRESETS.find(p => p.id === 'five'))
+  const mixed = applyLook(five, 'mixed')
+  assert.equal(lookOf(mixed), 'mixed')
+  assert.deepEqual(['streak', 'stats', 'languages', 'rhythm', 'velocity'].map(id => cardStyle(id, mixed)), ['3d', '2d', '2d', '2d', '3d'])
+  for (const preset of PRESETS) {
+    const next = applyPreset(mixed, preset)
+    assert.equal(lookOf(next), 'mixed', preset.id)
+    assert.ok(next.layout.every(r => r.cards.every(Boolean)))
+  }
+  for (const { id } of LOOKS) for (const from of LOOKS) assert.equal(lookOf(applyLook(applyLook(five, from.id), id)), id)
+})
+
+test('designs saved before styles existed open in the new default', () => {
+  const old = { version: 1, theme: 'nord', radius: 4.5, layout: DEFAULT_CONFIG.layout }
+  for (const saved of [old, { ...old, style: 'classic' }]) {
+    const config = upgradeSaved(saved)
+    assert.equal(config.style, '3d')
+    assert.equal(config.theme, 'nord')
+    assert.equal(config.radius, 14)
+    assert.deepEqual(placedCards(config).sort(), placedCards(DEFAULT_CONFIG).sort())
+  }
+  assert.equal(upgradeSaved({ ...old, style: '2d' }).style, '2d')
 })
 
 test('switching style never loses a card', () => {

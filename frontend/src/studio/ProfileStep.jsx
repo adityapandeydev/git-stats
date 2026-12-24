@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, CircleAlert, KeyRound, LoaderCircle, User } from 'lucide-react'
-import { CARDS, STYLES } from '../services/profileConfig'
-import { switchStyle } from '../services/layoutOps'
+import { CARDS } from '../services/profileConfig'
+import { LOOKS, applyLook, lookOf } from '../services/layoutOps'
 import { lookImage } from '../services/profilePreview'
 
-const LOOKS = STYLES.filter(style => style.id !== 'classic')
+const PICKS = LOOKS.filter(look => look.id !== 'classic')
 
 export default function ProfileStep({ config, setConfig, engine, username, onUsername, token, onToken, data, load, onLoad, onSample, onNext }) {
   const [tokenDraft, setTokenDraft] = useState(token)
   const loading = load.status === 'loading'
   const live = data?.source && data.source !== 'demo'
-  const looks = useMemo(() => engine ? Object.fromEntries(LOOKS.map(({ id }) => [id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(lookImage(engine, config, id, data))}`])) : {}, [engine, config, data])
+  const looks = useMemo(() => engine ? Object.fromEntries(PICKS.map(({ id }) => [id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(lookImage(engine, config, id, data))}`])) : {}, [engine, config, data])
   const submit = event => {
     event.preventDefault()
     onToken(tokenDraft.trim())
@@ -65,11 +65,11 @@ export default function ProfileStep({ config, setConfig, engine, username, onUse
     </aside>
 
     <section className="looks" aria-label="Pick a look">
-      <div><h2>Pick a look</h2><p className="hint">You can change it at any time, or mix both. Four more cards and a classic style are waiting in the next step.</p></div>
+      <div><h2>Pick a look</h2><p className="hint">You can change it at any time, for all cards or one by one. The next step has four more cards and a classic style.</p></div>
       <div className="looks-grid" role="group" aria-label="Card style">
-        {LOOKS.map(({ id, name }) => <button key={id} type="button" className="look" aria-pressed={config.style === id} onClick={() => setConfig(c => (c.style === id ? c : switchStyle(c, id)))}>
+        {PICKS.map(({ id, name }) => <button key={id} type="button" className="look" aria-pressed={lookOf(config) === id} onClick={() => setConfig(c => (lookOf(c) === id ? c : applyLook(c, id)))}>
           {looks[id] ? <img src={looks[id]} alt={`Streak, stats and languages cards in ${name}`} /> : <span className="card-loading" />}
-          <span className="look-name">{config.style === id && <Check size={15} />}{name}</span>
+          <span className="look-name">{lookOf(config) === id && <Check size={15} />}{name}</span>
         </button>)}
       </div>
     </section>

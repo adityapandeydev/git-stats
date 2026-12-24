@@ -1,5 +1,5 @@
 // Pure layout edits for the Studio canvas. Every function returns a new layout.
-import { ROW_TYPES, normalizeConfig, placedCards, slotAccepts, styleRadius } from './profileConfig.js'
+import { ROW_TYPES, STYLES, cardStyle, normalizeConfig, placedCards, slotAccepts, styleRadius } from './profileConfig.js'
 
 const clone = layout => layout.map(row => ({ ...row, cards: [...row.cards] }))
 
@@ -79,5 +79,37 @@ export function switchStyle(config, style) {
   return settle({ ...config, style, styles: {}, radius })
 }
 
+/** What people choose between: one style for every card, or 3D and 2D mixed. */
+export const LOOKS = [...STYLES.filter(s => s.id !== 'classic'), { id: 'mixed', name: 'Mixed' }, ...STYLES.filter(s => s.id === 'classic')]
+
+/** The look a config has now. */
+export function lookOf(config) {
+  const used = new Set(placedCards(config).map(id => cardStyle(id, config)))
+  return used.size > 1 ? 'mixed' : [...used][0] || config.style
+}
+
+// 3D cards alternate from row to row, so they spread over the profile. The tall card stays 2D.
+function mix(config) {
+  const base = switchStyle(config, '2d')
+  const styles = {}
+  base.layout.forEach((row, r) => row.cards.forEach((id, s) => { if (id && s < 2 && (r + s) % 2 === 0) styles[id] = '3d' }))
+  return normalizeConfig({ ...base, styles })
+}
+
+/** Give every card a look from `LOOKS`. */
+export const applyLook = (config, look) => (look === 'mixed' ? mix(config) : switchStyle(config, look))
+
 /** Replace the layout with a ready-made one and keep every other setting. */
-export const applyPreset = (config, preset) => settle({ ...config, layout: clone(preset.layout) })
+export function applyPreset(config, preset) {
+  const next = settle({ ...config, layout: clone(preset.layout) })
+  return lookOf(config) === 'mixed' && lookOf(next) !== 'mixed' ? mix(next) : next
+}
+
+/**
+ * Designs that Studio saved before it offered styles were stored as classic
+ * without anyone choosing that, so they open in the current default.
+ */
+export function upgradeSaved(input) {
+  const config = normalizeConfig(input)
+  return config.style === 'classic' ? switchStyle(config, '3d') : config
+}
