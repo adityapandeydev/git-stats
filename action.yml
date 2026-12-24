@@ -33,16 +33,40 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: mlugg/setup-zig@v2
+    # The engine is built once and reused until its source changes.
+    - name: Find the GitStats engine
+      id: engine
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        hash=$({ cat build.zig build.zig.zon; find src -type f | LC_ALL=C sort | xargs cat; } | sha256sum | cut -c1-20)
+        echo "key=gitstats-engine-$RUNNER_OS-$RUNNER_ARCH-$hash" >> "$GITHUB_OUTPUT"
+        echo "dir=$HOME/.cache/gitstats-engine" >> "$GITHUB_OUTPUT"
+    - name: Restore the engine
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.engine.outputs.dir }}
+        key: ${{ steps.engine.outputs.key }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      uses: mlugg/setup-zig@v2
       with:
         version: '0.16.0'
-    - name: Build the GitStats engine
+    - name: Build the engine
+      if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
-      working-directory: ${{ github.action_path }}
-      run: zig build -Doptimize=ReleaseFast
+      env:
+        ENGINE_DIR: ${{ steps.engine.outputs.dir }}
+      # A baseline CPU target, because later runs may use a different machine.
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        zig build -Doptimize=ReleaseFast -Dcpu=baseline
+        mkdir -p "$ENGINE_DIR"
+        cp zig-out/bin/git_stats "$ENGINE_DIR/"
     - name: Render cards and update README
       shell: bash
       env:
+        GITSTATS_ENGINE: ${{ steps.engine.outputs.dir }}/git_stats
         INPUT_CONFIG: ${{ inputs.config }}
         INPUT_TOKEN: ${{ inputs.token }}
         INPUT_FALLBACK_TOKEN: ${{ inputs.github-token }}

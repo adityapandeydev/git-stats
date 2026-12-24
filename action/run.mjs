@@ -5,11 +5,11 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cardArgs, compileReadme, normalizeConfig, placedCards, updateReadmeSection, validUsername } from '../frontend/src/services/profileConfig.js'
+import { cardArgs, compileReadme, composeGroup, normalizeConfig, placedCards, rowImages, updateReadmeSection, usesCells, validUsername } from '../frontend/src/services/profileConfig.js'
 
 const env = process.env
 const here = dirname(fileURLToPath(import.meta.url))
-const binary = resolve(here, '..', 'zig-out', 'bin', process.platform === 'win32' ? 'git_stats.exe' : 'git_stats')
+const binary = env.GITSTATS_ENGINE || resolve(here, '..', 'zig-out', 'bin', process.platform === 'win32' ? 'git_stats.exe' : 'git_stats')
 const workspace = env.GITHUB_WORKSPACE || process.cwd()
 
 function fail(message) {
@@ -44,6 +44,12 @@ for (const id of cards) {
   else { failed.push(id); console.log(`::warning::The ${id} card could not be generated. The previous version is kept.`) }
 }
 if (!rendered.length) fail('No cards could be generated. Check the log above; a missing or expired GH_TOKEN is the most common cause.')
+
+// Three-card rows are combined into one image from the files written above.
+if (usesCells(config)) for (const { file, row } of rowImages(config).flat()) {
+  const read = id => { const path = join(workspace, outDir, `${id}.svg`); return existsSync(path) ? readFileSync(path, 'utf8') : '' }
+  if (row) writeFileSync(join(workspace, outDir, `${file}.svg`), composeGroup(row, read))
+}
 
 // README: only the marked section changes; everything else is left as written.
 const readmePath = join(workspace, env.INPUT_README || 'README.md')

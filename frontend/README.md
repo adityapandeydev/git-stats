@@ -24,7 +24,7 @@ Open the URL Vite prints, normally **http://localhost:5173/**. `npm run dev` use
 | `src/studio/` | The three steps: `ProfileStep`, `DesignStep` (palette, canvas, settings), `ReadmePreview`, `PublishStep` |
 | `src/docs/` | The in-site documentation |
 | `src/services/profileConfig.js` | **Shared with the GitHub Action.** Card catalogue, row types, config validation, CLI arguments, README and workflow compilers |
-| `src/services/layoutOps.js` | Pure canvas edits: place, swap, remove, add and move rows |
+| `src/services/layoutOps.js` | Pure canvas edits: place, swap, remove, add and move rows, change style, apply a ready-made layout |
 | `src/services/githubApi.js` | GitHub API: preview data, public repository checks, optional commit |
 | `src/services/cardRequest.js`, `engine.js` | Turn a config and profile data into a WebAssembly render |
 | `src/index.css` | The whole design system: tokens for dark and light, motion, layout |
@@ -35,7 +35,7 @@ All animations run once and stop: the boot sequence (once per tab session), step
 
 ## Data and tokens
 
-- Without a token, Studio loads public language data for any username (up to 20 recently pushed repositories), so Top languages and Developer DNA preview with real data. Other cards show labelled sample data.
+- Without a token, Studio loads public language data for any username (up to 20 recently pushed repositories), so Top languages and Developer DNA preview with real data. Other cards show a sample developer and are marked as samples.
 - An optional read-only token, kept in tab memory only, previews every card with real data.
 - Publishing needs no token: Studio opens GitHub's new-file page with the workflow pre-filled. An optional write token lets Studio commit it instead.
 - Layouts are saved in `localStorage`. Tokens are never saved, exported or written into the workflow.

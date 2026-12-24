@@ -1,0 +1,11 @@
+name: Idea for a theme, card or feature
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: For a theme, list its colours for background, title, text, muted text and border. For a card, say what it should tell people.
+    validations:
+      required: true

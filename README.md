@@ -5,25 +5,30 @@
 [![Project checks](https://github.com/adityapandeydev/git-stats/actions/workflows/checks.yml/badge.svg)](https://github.com/adityapandeydev/git-stats/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+### 3D
+
 <p align="center">
-  <img src="preview/languages/standard.svg" width="48%" align="right" alt="Top languages card" />
-  <img src="preview/streak/standard.svg" width="50%" alt="Contribution streak card" />
-  <br/>
-  <img src="preview/stats/standard.svg" width="50%" alt="Developer stats card" />
-</p>
-<p align="center">
-  <img src="preview/radar/standard.svg" width="49%" alt="Developer DNA card" />
-  <img src="preview/rhythm/standard.svg" width="49%" alt="Commit rhythm card" />
+<img src="preview/3d/group.svg" width="100%" align="top" alt="Contribution streak, Developer stats and Top languages cards in 3D" /><br/>
+<img src="preview/3d/radar.svg" width="50%" align="top" alt="Developer DNA card in 3D" /><img src="preview/3d/rhythm.svg" width="50%" align="top" alt="Commit rhythm card in 3D" /><br/>
+<img src="preview/3d/velocity.svg" width="50%" align="top" alt="Pull requests card in 3D" /><img src="preview/3d/milestones.svg" width="50%" align="top" alt="Milestones card in 3D" />
 </p>
 
-<sub>Examples use sample data.</sub>
+### 2D
+
+<p align="center">
+<img src="preview/2d/group.svg" width="100%" align="top" alt="Contribution streak, Developer stats and Top languages cards in 2D" /><br/>
+<img src="preview/2d/radar.svg" width="50%" align="top" alt="Developer DNA card in 2D" /><img src="preview/2d/rhythm.svg" width="50%" align="top" alt="Commit rhythm card in 2D" /><br/>
+<img src="preview/2d/velocity.svg" width="50%" align="top" alt="Pull requests card in 2D" /><img src="preview/2d/milestones.svg" width="50%" align="top" alt="Milestones card in 2D" />
+</p>
+
+<sub>All examples show a made-up sample developer.</sub>
 
 ## Get started
 
 No installs, no fork, and no token required.
 
 1. **Open [GitStats Studio](https://adityapandeydev.github.io/git-stats/)** and enter your GitHub username.
-2. **Design.** Drag cards into rows, pick a theme, and check how it looks on desktop and phone.
+2. **Design.** Pick 3D, 2D or Classic, start from a ready-made layout or drag cards into rows, choose a theme, and check how it looks on desktop and phone.
 3. **Publish.** Studio opens GitHub with one workflow file already filled in. Click **Commit changes**.
 
 Your cards appear on your profile a minute or two later.
@@ -60,7 +65,7 @@ To change your design later, open Studio (your last design is saved in your brow
 | **Pull requests** | Merge time, merge rate, outcomes and the size of recent work |
 | **Milestones** | Six achievements with Bronze-to-Diamond tiers and progress to the next one |
 
-Card layouts use percentage widths, so rows shrink together on small screens instead of wrapping. Nine themes are available, including GitHub Light.
+Every card comes in **3D**, **2D** and **Classic**, and you can mix 2D and 3D. In 2D and 3D, any two cards fit side by side, and two stacked cards are exactly as tall as the tall languages card, which can go on the left or right. Rows shrink together on small screens instead of wrapping. Nine themes are available, including GitHub Light.
 
 ## How it works
 
@@ -70,7 +75,7 @@ GitStats Studio (static site)          Your profile repository
                                               │ every 4 hours
                                               ▼
                                        uses: adityapandeydev/git-stats  (this repo's Action)
-                                         builds the Zig engine, fetches your data,
+                                         builds the Zig engine once, fetches your data,
                                          writes gitstats/*.svg and your README section
 ```
 
@@ -83,6 +88,10 @@ The cards are drawn by a native **Zig 0.16.0** engine. Studio runs the same rend
 - **[Studio development](frontend/README.md)**: run, build and deploy the website
 
 Workflows that call the CLI directly, including ones exported by earlier versions of Studio, keep working.
+
+## Contributing
+
+New themes, cards and fixes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a theme in two small edits and how to check your change.
 
 ## Develop
 

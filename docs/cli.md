@@ -30,6 +30,33 @@ GraphQL contribution metrics require authentication. Public language fetching ca
 .\zig-out\bin\git_stats.exe --milestones --username=YOUR_USERNAME --card-width=840 --svg-icons --strict-data --animate=false --output=generated/milestones.svg
 ```
 
+### 2D and 3D cards
+
+Add `--style=3d` or `--style=2d` to any single card. Without it you get the classic card.
+
+```powershell
+.\zig-out\bin\git_stats.exe --streak --style=3d --username=YOUR_USERNAME --strict-data --output=generated/streak.svg
+.\zig-out\bin\git_stats.exe --generate --style=2d --size=tall --username=YOUR_USERNAME --langs-count=14 --strict-data --output=generated/languages.svg
+```
+
+These cards share one grid, so `--size` replaces `--card-width` and `--card-height`:
+
+| Size | File size | Available for |
+| --- | --- | --- |
+| `standard` | 496 × 316 | Every card |
+| `tall` | 496 × 632, exactly two standard cards high | Languages |
+| `wide` | 992 × 316, exactly two standard cards across | Streak, rhythm, radar, milestones |
+
+The gap between cards is part of each image, so place images next to each other with no space between the tags. `--theme`, the colour overrides, `--border-radius` (default 14), `--hide-border` and `--animate=false` all apply. `--title`, `--hide-title`, `--layout`, `--columns` and bento grids are classic only.
+
+To show a tall languages card beside two stacked cards, combine them into one image. GitHub adds padding to aligned images, so three separate files don't line up:
+
+```powershell
+node action/compose.mjs generated/profile.svg generated/streak.svg generated/stats.svg generated/languages.svg right
+```
+
+### Classic language layouts
+
 Language layout choices are `standard`, `donut`, and `compact`. Use `--hide="HTML,CSS"` to exclude languages (the radar card accepts the same flag) and `--exclude-repo="repo-one,repo-two"` to exclude repositories. Standard languages recalculate displayed percentages after filtering. The two-column minimum height grows with the actual displayed language count; additional height distributes space between rows. Studio's 6–16 language control uses the same renderer.
 
 ## Unified bento grids
@@ -63,8 +90,10 @@ Embed the desktop/mobile pair only after generating **both** files:
 | `--bento-layout` | `auto`, `pillar-right-stack`, `matrix-2x2`, `master-dashboard`, `mobile-stack`, and other native templates |
 | `--username` | Target profile |
 | `--theme` | Palette name; defaults to `tokyonight` |
-| `--card-width`, `--card-height` | SVG dimensions; standard non-language cards use 424 × 180 |
-| `--border-radius` | Outer corner radius, default 4.5; `0` gives square corners |
+| `--style` | `classic` (default), `2d` or `3d` |
+| `--size` | `standard`, `tall` or `wide`, for the 2D and 3D styles |
+| `--card-width`, `--card-height` | Classic SVG dimensions; standard non-language cards use 424 × 180 |
+| `--border-radius` | Outer corner radius, default 4.5 (14 for 2D and 3D); `0` gives square corners |
 | `--layout`, `--columns` | Language layout and grid columns |
 | `--langs-count` | Language limit, 6–16; default 8 |
 | `--hide`, `--exclude-repo` | Comma-separated exclusions for `--generate` and `--radar`; pass the same values to both so the cards agree |

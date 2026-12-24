@@ -1,0 +1,33 @@
+name: Something is wrong
+description: Cards look wrong, show wrong numbers or don't update
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot helps. Drag it into this box.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Studio (the website)
+        - Cards on my GitHub profile
+        - The GitHub Actions run
+        - The command line
+    validations:
+      required: true
+  - type: input
+    id: card
+    attributes:
+      label: Card, style and theme
+      placeholder: "Commit rhythm, 3D, Nord"
+  - type: textarea
+    id: log
+    attributes:
+      label: Error from the Actions log, if there is one
+      description: Never paste a token. Remove anything private.
+      render: text
