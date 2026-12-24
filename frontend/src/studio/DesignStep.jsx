@@ -191,7 +191,7 @@ function CardSettings({ id, config, setConfig, data }) {
       </div></div>}
     {id === 'languages' && <>
       <div className="field"><label className="label" htmlFor="count">Languages shown</label>
-        <div className="range-row"><input id="count" type="range" min="6" max="16" value={o.languagesCount} onChange={e => set({ languagesCount: Number(e.target.value) })} /><output htmlFor="count">{o.languagesCount}</output></div></div>
+        <div className="range-row"><input id="count" type="range" min="6" max="18" value={o.languagesCount} onChange={e => set({ languagesCount: Number(e.target.value) })} /><output htmlFor="count">{o.languagesCount}</output></div></div>
       {filters}
     </>}
     {id === 'radar' && filters}

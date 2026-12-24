@@ -134,11 +134,11 @@ fn parseCliArgs(args: []const []const u8) CliConfig {
             cfg.output = args[i];
         } else if (std.mem.startsWith(u8, arg, "--langs-count=")) {
             const val = std.fmt.parseInt(usize, arg["--langs-count=".len..], 10) catch 8;
-            cfg.langs_count = @max(6, @min(16, val));
+            cfg.langs_count = @max(6, @min(sculpt.max_languages, val));
         } else if (std.mem.eql(u8, arg, "--langs-count") and i + 1 < args.len) {
             i += 1;
             const val = std.fmt.parseInt(usize, args[i], 10) catch 8;
-            cfg.langs_count = @max(6, @min(16, val));
+            cfg.langs_count = @max(6, @min(sculpt.max_languages, val));
         } else if (std.mem.startsWith(u8, arg, "--hide=")) {
             cfg.hide = arg["--hide=".len..];
         } else if (std.mem.eql(u8, arg, "--hide") and i + 1 < args.len) {

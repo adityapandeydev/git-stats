@@ -23,9 +23,10 @@ test('all seven native cards render without host imports or emoji', () => {
     assert.doesNotMatch(svg, /NaN|Infinity|\p{Extended_Pictographic}/u)
   }
 })
-test('language minimum height follows actual available languages for counts 6–16', () => {
-  for (let count = 6; count <= 16; count++) {
-    const svg = render('languages', { width: 400, height: 124, count })
+test('language minimum height follows actual available languages for counts 6–18', () => {
+  const languages = [...DEMO_DATA.languages, { ...DEMO_DATA.languages.at(-1), name: 'Nim' }, { ...DEMO_DATA.languages.at(-1), name: 'Odin' }]
+  for (let count = 6; count <= 18; count++) {
+    const svg = render('languages', { width: 400, height: 124, count, languages })
     assert.match(svg, new RegExp(`height="${124 + (Math.ceil(count / 2) - 1) * 34}"`))
   }
   const svg = render('languages', { width: 400, height: 124, count: 16, languages: DEMO_DATA.languages.slice(0, 2) })

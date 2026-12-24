@@ -95,7 +95,7 @@ Embed the desktop/mobile pair only after generating **both** files:
 | `--card-width`, `--card-height` | Classic SVG dimensions; standard non-language cards use 424 × 180 |
 | `--border-radius` | Outer corner radius, default 4.5 (14 for 2D and 3D); `0` gives square corners |
 | `--layout`, `--columns` | Language layout and grid columns |
-| `--langs-count` | Language limit, 6–16; default 8 |
+| `--langs-count` | Language limit, 6–18; default 8 |
 | `--hide`, `--exclude-repo` | Comma-separated exclusions for `--generate` and `--radar`; pass the same values to both so the cards agree |
 | `--hide-sparkline`, `--show-sparkline=false` | Omit streak momentum |
 | `--timeframe` | `all-time` or `this-year`; the latter uses the rolling contribution collection |

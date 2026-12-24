@@ -47,8 +47,8 @@ pub const HeightBounds = struct {
     max: u32,
 };
 
-/// Calculates the exact [min, opt, max] height boundaries for L languages (6 to 16 languages).
-/// Covered across 16 counts * 3 vertical states = 48 variations.
+/// Calculates the exact [min, opt, max] height boundaries for L languages (6 to 18 languages).
+/// Covers every count in 3 vertical states.
 pub fn getLanguageHeightBounds(langs_count: usize) HeightBounds {
     const clamped_count = @min(@max(langs_count, 1), 25);
     const rows: u32 = @as(u32, @intCast((clamped_count + 1) / 2)); // ceil(langs / 2) for 2 columns
