@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check } from 'lucide-react'
 import ProfileStep from './ProfileStep'
 import DesignStep from './DesignStep'
@@ -18,7 +18,8 @@ function initialState() {
   let config
   try { config = normalizeConfig(saved?.config || { ...DEFAULT_CONFIG, options: { ...DEFAULT_CONFIG.options, timezone: browserOffset() } }) }
   catch { config = normalizeConfig(DEFAULT_CONFIG) }
-  return { config, username: params.get('user') || (typeof saved?.username === 'string' ? saved.username : '') }
+  // `past` holds earlier configs for undo; it isn't saved.
+  return { config, past: [], editedAt: 0, username: params.get('user') || (typeof saved?.username === 'string' ? saved.username : '') }
 }
 
 const STEPS = [
@@ -28,7 +29,7 @@ const STEPS = [
 ]
 
 export default function Studio() {
-  const [{ config, username }, setState] = useState(initialState)
+  const [{ config, username, past }, setState] = useState(initialState)
   const [step, setStep] = useState(1)
   const [direction, setDirection] = useState(1)
   const [token, setToken] = useState('')
@@ -44,10 +45,18 @@ export default function Studio() {
     return () => { live = false }
   }, [])
 
-  const setConfig = update => setState(s => {
-    const next = typeof update === 'function' ? update(s.config) : update
-    try { return { ...s, config: normalizeConfig(next) } } catch { return s }
-  })
+  const setConfig = update => {
+    const now = Date.now()
+    setState(s => {
+      let next
+      try { next = normalizeConfig(typeof update === 'function' ? update(s.config) : update) } catch { return s }
+      if (JSON.stringify(next) === JSON.stringify(s.config)) return s
+      // Quick successive edits, such as dragging a slider, are one undo step.
+      const sameEdit = s.past.length && now - s.editedAt < 700
+      return { ...s, config: next, editedAt: now, past: sameEdit ? s.past : [...s.past.slice(-39), s.config] }
+    })
+  }
+  const undo = useCallback(() => setState(s => (s.past.length ? { ...s, config: s.past.at(-1), past: s.past.slice(0, -1), editedAt: 0 } : s)), [])
   const setUsername = value => setState(s => ({ ...s, username: value }))
   const go = n => { setDirection(n > step ? 1 : -1); setStep(n); scrollTo({ top: 0, behavior: 'smooth' }) }
 
@@ -83,10 +92,10 @@ export default function Studio() {
       </nav>
     </div>
     <section key={step} className={direction > 0 ? 'enter-forward' : 'enter-back'} aria-live="polite">
-      {step === 1 && <ProfileStep username={username} onUsername={setUsername} token={token} onToken={setToken} data={data} load={load}
+      {step === 1 && <ProfileStep config={config} setConfig={setConfig} engine={engine} username={username} onUsername={setUsername} token={token} onToken={setToken} data={data} load={load}
         onLoad={async t => { if (await loadProfile(t)) go(2) }} onSample={resetToSample} onNext={() => go(2)} />}
       {step === 2 && <DesignStep config={config} setConfig={setConfig} data={data} engine={engine} engineError={engineError}
-        onBack={() => go(1)} onNext={() => go(3)} canPublish={canPublish} />}
+        onBack={() => go(1)} onNext={() => go(3)} canPublish={canPublish} username={username} onUsername={setUsername} undo={undo} canUndo={past.length > 0} />}
       {step === 3 && <PublishStep username={username.trim()} config={config} onBack={() => go(2)} />}
     </section>
   </div>

@@ -16,30 +16,45 @@ export const CARDS = [
   { id: 'streak', name: 'Contribution streak', flag: '--streak', blurb: 'Current and longest streak, with 14 days of activity.', wide: true },
   { id: 'stats', name: 'Developer stats', flag: '--stats', blurb: 'Score out of 1000, how it is made, and headline totals.' },
   { id: 'languages', name: 'Top languages', flag: '--generate', blurb: 'Your most used languages by code size.', tall: true },
-  { id: 'radar', name: 'Developer DNA', flag: '--radar', blurb: 'How your code splits across five domains.' },
+  { id: 'radar', name: 'Developer DNA', flag: '--radar', blurb: 'How your code splits across five domains.', wideIn: ['2d', '3d'] },
   { id: 'rhythm', name: 'Commit rhythm', flag: '--rhythm', blurb: 'When you commit, by weekday and hour.', wide: true },
   { id: 'velocity', name: 'Pull requests', flag: '--velocity', blurb: 'Merge time, merge rate and size of recent work.' },
   { id: 'milestones', name: 'Milestones', flag: '--milestones', blurb: 'Six achievements with progress to the next tier.', wide: true },
 ]
 export const cardById = id => CARDS.find(card => card.id === id)
 
-// Row types. Slot rules keep every layout tidy on GitHub:
-// - "pair": two standard cards side by side
-// - "wide": one full-width card (streak, rhythm or milestones)
-// - "stack": two standard cards stacked beside the tall languages card
+export const STYLES = [
+  { id: '3d', name: '3D', radius: 14 },
+  { id: '2d', name: '2D', radius: 14 },
+  { id: 'classic', name: 'Classic', radius: 4.5 },
+]
+export const styleRadius = id => STYLES.find(style => style.id === id).radius
+
+// The 2D and 3D styles draw every card on the same cell, gaps included
+// (src/renderer/sculpt.zig). A wide card is two cells across and tall languages
+// are two cells high, so every row lines up at any width.
+export const CELL = { width: 496, height: 316 }
+export const usesCells = config => config.style !== 'classic'
+
+// Row types:
+// - "pair": two cards side by side
+// - "wide": one full-width card
+// - "stack": two stacked cards beside the tall languages card
+//   (`side` says where languages goes; "right" unless set to "left")
 export const ROW_TYPES = {
   pair: { label: 'Two cards', slots: 2 },
   wide: { label: 'Full width', slots: 1 },
-  stack: { label: 'Stacked + languages', slots: 3 },
+  stack: { label: 'Two + tall languages', slots: 3 },
 }
 
 /** Which cards may go in a slot. */
-export function slotAccepts(type, slot, id) {
+export function slotAccepts(type, slot, id, style = 'classic') {
   const card = cardById(id)
   if (!card) return false
   if (type === 'stack' && slot === 2) return id === 'languages'
-  if (id === 'languages') return false
-  if (type === 'wide') return Boolean(card.wide)
+  if (type === 'wide') return Boolean(card.wide || card.wideIn?.includes(style))
+  // The classic languages card has no size that matches the other cards.
+  if (id === 'languages') return style !== 'classic'
   return true
 }
 
@@ -55,14 +70,23 @@ export const DEFAULT_OPTIONS = {
 export const DEFAULT_CONFIG = {
   version: 1,
   theme: 'tokyonight',
-  radius: 4.5,
+  style: '3d',
+  radius: 14,
   layout: [
     { type: 'stack', cards: ['streak', 'stats', 'languages'] },
     { type: 'pair', cards: ['radar', 'rhythm'] },
-    { type: 'wide', cards: ['milestones'] },
+    { type: 'pair', cards: ['velocity', 'milestones'] },
   ],
   options: DEFAULT_OPTIONS,
 }
+
+/** Ready-made layouts. None of them leaves a gap. */
+export const PRESETS = [
+  { id: 'all', name: 'Everything', layout: DEFAULT_CONFIG.layout },
+  { id: 'essentials', name: 'Essentials', layout: [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }] },
+  { id: 'showcase', name: 'Showcase', layout: [{ type: 'wide', cards: ['streak'] }, { type: 'pair', cards: ['stats', 'languages'] }, { type: 'wide', cards: ['rhythm'] }] },
+  { id: 'code', name: 'Code first', layout: [{ type: 'stack', side: 'left', cards: ['radar', 'velocity', 'languages'] }, { type: 'wide', cards: ['milestones'] }] },
+]
 
 const clamp = (value, min, max, fallback) => {
   const n = Number(value)
@@ -78,18 +102,20 @@ const singleLine = value => {
 /** Validate and fill a config. Throws an Error with a readable message. */
 export function normalizeConfig(input = {}) {
   const theme = THEME_IDS.includes(input.theme) ? input.theme : DEFAULT_CONFIG.theme
-  const radius = clamp(input.radius, 0, 24, DEFAULT_CONFIG.radius)
+  // Configs exported before styles existed keep the cards they were made with.
+  const style = STYLES.some(s => s.id === input.style) ? input.style : 'classic'
+  const radius = clamp(input.radius, 0, 24, styleRadius(style))
   const seen = new Set()
   const layout = (Array.isArray(input.layout) ? input.layout : []).flatMap(row => {
     const type = ROW_TYPES[row?.type] ? row.type : null
     if (!type) return []
     const cards = Array.from({ length: ROW_TYPES[type].slots }, (_, slot) => {
       const id = row.cards?.[slot]
-      if (!id || seen.has(id) || !slotAccepts(type, slot, id)) return null
+      if (!id || seen.has(id) || !slotAccepts(type, slot, id, style)) return null
       seen.add(id)
       return id
     })
-    return [{ type, cards }]
+    return [type === 'stack' && row.side === 'left' ? { type, cards, side: 'left' } : { type, cards }]
   })
   const o = { ...DEFAULT_OPTIONS, ...(input.options || {}) }
   const options = {
@@ -100,22 +126,40 @@ export function normalizeConfig(input = {}) {
     timeframe: o.timeframe === 'this-year' ? 'this-year' : 'all-time',
     sparkline: o.sparkline !== false,
   }
-  return { version: 1, theme, radius, layout, options }
+  // Single cards may switch between 2D and 3D.
+  const styles = Object.fromEntries(CARDS.map(card => [card.id, input.styles?.[card.id]]).filter(([, own]) => style !== 'classic' && own !== style && (own === '2d' || own === '3d')))
+  return { version: 1, theme, style, ...(Object.keys(styles).length ? { styles } : {}), radius, layout, options }
 }
 
 /** Card ids in reading order. */
 export const placedCards = config => config.layout.flatMap(row => row.cards.filter(Boolean))
 
-// Natural card sizes. In a stack row the languages card is stretched so that,
-// at 48% width, it is as tall as two 424 × 180 cards at 50% width.
+export const cardStyle = (id, config) => config.styles?.[id] || config.style
+
+const isFullStack = row => row.type === 'stack' && row.cards.every(Boolean)
+
+/** "standard", "tall" or "wide" in the 2D and 3D styles. */
+export function cardShape(id, config) {
+  const row = config.layout.find(r => r.cards.includes(id))
+  if (row?.type === 'wide') return 'wide'
+  // An unfinished stack is laid out as a normal pair, so nothing is left blank.
+  return row && isFullStack(row) && row.cards[2] === id ? 'tall' : 'standard'
+}
+
+// Classic sizes. In a stack row the languages card is stretched so that,
+// at 43% width, it is as tall as two 424 × 180 cards at 50% width.
 export function languagesMinHeight(count) {
   return 124 + (Math.ceil(count / 2) - 1) * 34
 }
 export function cardSize(id, config) {
+  if (usesCells(config)) {
+    const shape = cardShape(id, config)
+    return { width: CELL.width * (shape === 'wide' ? 2 : 1), height: CELL.height * (shape === 'tall' ? 2 : 1) }
+  }
   const row = config.layout.find(r => r.cards.includes(id))
   if (id === 'languages') {
     const min = languagesMinHeight(config.options.languagesCount)
-    return { width: 400, height: row?.type === 'stack' ? Math.max(min, 356) : min }
+    return { width: 400, height: row?.type === 'stack' ? Math.max(min, 396) : min }
   }
   return { width: row?.type === 'wide' ? 840 : 424, height: 180 }
 }
@@ -125,8 +169,12 @@ export function cardArgs(id, config, { username, output }) {
   const card = cardById(id)
   const { width, height } = cardSize(id, config)
   const o = config.options
-  const args = [card.flag, `--username=${username}`, `--theme=${config.theme}`, `--card-width=${width}`, `--card-height=${height}`, `--border-radius=${config.radius}`, '--animate=false', '--svg-icons', '--strict-data']
-  if (id === 'languages') args.push(`--langs-count=${o.languagesCount}`, '--layout=standard', '--columns=2')
+  const args = [card.flag, `--username=${username}`, `--theme=${config.theme}`]
+  if (usesCells(config)) args.push(`--style=${cardStyle(id, config)}`, `--size=${cardShape(id, config)}`)
+  else args.push(`--card-width=${width}`, `--card-height=${height}`, '--animate=false', '--svg-icons')
+  args.push(`--border-radius=${config.radius}`, '--strict-data')
+  if (id === 'languages') args.push(`--langs-count=${o.languagesCount}`)
+  if (id === 'languages' && !usesCells(config)) args.push('--layout=standard', '--columns=2')
   if (id === 'languages' || id === 'radar') {
     if (o.hideLanguages) args.push(`--hide=${o.hideLanguages}`)
     if (o.excludeRepos) args.push(`--exclude-repo=${o.excludeRepos}`)
@@ -141,11 +189,40 @@ export function cardArgs(id, config, { username, output }) {
 const escapeAttr = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 
 /**
+ * Images of each README row in the 2D and 3D styles. A full stack becomes one
+ * image: GitHub pads aligned images by 20px, so separate files can't line up.
+ */
+export function rowImages(config) {
+  let groups = 0
+  return config.layout.map(row => {
+    if (isFullStack(row)) {
+      const [top, bottom, tall] = row.cards
+      return [{ file: `group-${++groups}`, width: '100%', cards: row.side === 'left' ? [tall, top, bottom] : [top, bottom, tall], row }]
+    }
+    return row.cards.filter(Boolean).map(id => ({ file: id, width: row.type === 'wide' ? '100%' : '50%', cards: [id] }))
+  }).filter(images => images.length)
+}
+
+/** One SVG holding the three cards of a stack. `svgOf(id)` may return nothing. */
+export function composeGroup(row, svgOf) {
+  const { width, height } = CELL
+  const left = row.side === 'left', small = left ? width : 0
+  const [top, bottom, tall] = row.cards
+  const place = (id, x, y) => (svgOf(id) || '').replace('<svg ', `<svg x="${x}" y="${y}" `)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${2 * width} ${2 * height}" width="${2 * width}" height="${2 * height}" role="img">${place(top, small, 0)}${place(bottom, small, height)}${place(tall, left ? 0 : width, 0)}</svg>`
+}
+
+/**
  * README markup. GitHub strips CSS, so layout comes from HTML attributes only.
  * Percentage widths can't add up past 100%, so rows never wrap at any width.
  */
 export function compileReadme(config, src = id => `${OUTPUT_DIR}/${id}.svg`) {
   const img = (id, width, extra = '') => `  <img src="${escapeAttr(src(id))}" width="${width}" alt="${escapeAttr(cardById(id).name)}"${extra} />`
+  if (usesCells(config)) {
+    // No spaces between images: the gaps are part of the cards.
+    const rows = rowImages(config).map(images => images.map(({ file, width, cards }) => `<img src="${escapeAttr(src(file))}" width="${width}" align="top" alt="${escapeAttr(cards.map(id => cardById(id).name).join(', '))}" />`).join(''))
+    return rows.length ? `<p align="center">\n${rows.join('<br/>\n')}\n</p>` : ''
+  }
   const blocks = []
   for (const row of config.layout) {
     const lines = []
@@ -153,7 +230,7 @@ export function compileReadme(config, src = id => `${OUTPUT_DIR}/${id}.svg`) {
     if (row.type === 'pair') for (const id of row.cards.filter(Boolean)) lines.push(img(id, '49%'))
     if (row.type === 'stack') {
       const [top, bottom, tall] = row.cards
-      if (tall) lines.push(img(tall, '48%', ' align="right"'))
+      if (tall) lines.push(img(tall, '43%', ' align="right"'))
       if (top) lines.push(img(top, '50%'))
       if (top && bottom) lines.push('  <br/>')
       if (bottom) lines.push(img(bottom, '50%'))

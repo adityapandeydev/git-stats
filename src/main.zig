@@ -12,6 +12,7 @@ const radar_renderer = git_stats.radar;
 const velocity_renderer = git_stats.velocity;
 const milestones_renderer = git_stats.milestones;
 const bento_renderer = git_stats.bento;
+const sculpt = git_stats.sculpt;
 
 const CliConfig = struct {
     generate: bool = false,
@@ -30,6 +31,12 @@ const CliConfig = struct {
     columns: usize = 2,
     card_width: u32 = 400,
     card_height: u32 = 0,
+    /// "classic", "2d" or "3d".
+    style: []const u8 = "classic",
+    /// "standard", "tall" (languages) or "wide"; used by the 2d and 3d styles.
+    size: []const u8 = "standard",
+    /// Null picks the default of the chosen style.
+    corner: ?f64 = null,
     border_radius: f64 = 4.5,
     token: ?[]const u8 = null,
     exclude_repo: ?[]const u8 = null,
@@ -142,6 +149,16 @@ fn parseCliArgs(args: []const []const u8) CliConfig {
         } else if (std.mem.eql(u8, arg, "--theme") and i + 1 < args.len) {
             i += 1;
             cfg.theme = args[i];
+        } else if (std.mem.startsWith(u8, arg, "--style=")) {
+            cfg.style = arg["--style=".len..];
+        } else if (std.mem.eql(u8, arg, "--style") and i + 1 < args.len) {
+            i += 1;
+            cfg.style = args[i];
+        } else if (std.mem.startsWith(u8, arg, "--size=")) {
+            cfg.size = arg["--size=".len..];
+        } else if (std.mem.eql(u8, arg, "--size") and i + 1 < args.len) {
+            i += 1;
+            cfg.size = args[i];
         } else if (std.mem.startsWith(u8, arg, "--layout=")) {
             cfg.layout = arg["--layout=".len..];
         } else if (std.mem.eql(u8, arg, "--layout") and i + 1 < args.len) {
@@ -163,10 +180,10 @@ fn parseCliArgs(args: []const []const u8) CliConfig {
             i += 1;
             cfg.card_height = std.fmt.parseInt(u32, args[i], 10) catch 0;
         } else if (std.mem.startsWith(u8, arg, "--border-radius=")) {
-            cfg.border_radius = std.fmt.parseFloat(f64, arg["--border-radius=".len..]) catch 4.5;
+            cfg.corner = std.fmt.parseFloat(f64, arg["--border-radius=".len..]) catch null;
         } else if (std.mem.eql(u8, arg, "--border-radius") and i + 1 < args.len) {
             i += 1;
-            cfg.border_radius = std.fmt.parseFloat(f64, args[i]) catch 4.5;
+            cfg.corner = std.fmt.parseFloat(f64, args[i]) catch null;
         } else if (std.mem.startsWith(u8, arg, "--token=")) {
             cfg.token = arg["--token=".len..];
         } else if (std.mem.eql(u8, arg, "--token") and i + 1 < args.len) {
@@ -209,8 +226,64 @@ fn parseCliArgs(args: []const []const u8) CliConfig {
         }
     }
 
-    if (!std.math.isFinite(cfg.border_radius) or cfg.border_radius < 0) cfg.border_radius = 4.5;
+    if (cfg.corner) |r| {
+        if (!std.math.isFinite(r) or r < 0) cfg.corner = null;
+    }
+    cfg.border_radius = cfg.corner orelse 4.5;
     return cfg;
+}
+
+/// Languages without the ones named in --hide.
+fn withoutHidden(arena: std.mem.Allocator, user_langs: *const git_stats.models.UserStats, hide: ?[]const u8) !git_stats.models.UserStats {
+    var hidden_map = std.StringHashMap(void).init(arena);
+    if (hide) |hide_str| {
+        var iter = std.mem.splitScalar(u8, hide_str, ',');
+        while (iter.next()) |item| {
+            const clean = std.mem.trim(u8, item, " \t\r\n");
+            if (clean.len > 0) {
+                const lower_key = try std.ascii.allocLowerString(arena, clean);
+                try hidden_map.put(lower_key, {});
+            }
+        }
+    }
+    var filtered_langs: std.ArrayList(git_stats.models.LanguageStat) = .empty;
+    for (user_langs.languages) |lang| {
+        const lower_name = try std.ascii.allocLowerString(arena, lang.name);
+        if (!hidden_map.contains(lower_name)) {
+            try filtered_langs.append(arena, lang);
+        }
+    }
+    return git_stats.models.UserStats{
+        .username = user_langs.username,
+        .total_bytes = user_langs.total_bytes,
+        .languages = filtered_langs.items,
+    };
+}
+
+/// The "2d" and "3d" styles. Their size comes from --size, never from pixels.
+fn renderSculpted(arena: std.mem.Allocator, client: *github_client.Client, username: []const u8, token: []const u8, cli: CliConfig, o: sculpt.Options, excluded: []const []const u8) ![]const u8 {
+    if (std.mem.eql(u8, cli.card, "streak")) {
+        const data = try client.getStreakStats(username, token);
+        return sculpt.renderStreak(arena, data, o, cli.show_sparkline);
+    } else if (std.mem.eql(u8, cli.card, "stats")) {
+        const data = try client.getOverallStats(username, token, cli.timeframe);
+        return sculpt.renderStats(arena, data, o);
+    } else if (std.mem.eql(u8, cli.card, "rhythm")) {
+        const data = try client.getCommitRhythm(username, token, cli.tz_offset_hours);
+        return sculpt.renderRhythm(arena, data, o, cli.tz_offset_hours);
+    } else if (std.mem.eql(u8, cli.card, "radar")) {
+        const data = try client.getDeveloperDNA(username, token, excluded, cli.hide);
+        return sculpt.renderDna(arena, data, o);
+    } else if (std.mem.eql(u8, cli.card, "velocity")) {
+        const data = try client.getVelocityStats(username, token);
+        return sculpt.renderPullRequests(arena, data, o);
+    } else if (std.mem.eql(u8, cli.card, "milestones") or std.mem.eql(u8, cli.card, "trophies") or std.mem.eql(u8, cli.card, "achievements")) {
+        const data = try client.getMilestones(username, token);
+        return sculpt.renderMilestones(arena, data, o);
+    }
+    const all = try client.getUserLanguages(username, token, excluded);
+    const data = try withoutHidden(arena, all, cli.hide);
+    return sculpt.renderLanguages(arena, &data, o, cli.langs_count);
 }
 
 fn renderCardById(
@@ -295,29 +368,7 @@ fn renderCardById(
     } else {
         // Default: languages
         const user_langs = try client_ptr.getUserLanguages(username, auth_token, excluded_repos);
-        var hidden_map = std.StringHashMap(void).init(arena);
-        if (cli.hide) |hide_str| {
-            var iter = std.mem.splitScalar(u8, hide_str, ',');
-            while (iter.next()) |item| {
-                const clean = std.mem.trim(u8, item, " \t\r\n");
-                if (clean.len > 0) {
-                    const lower_key = try std.ascii.allocLowerString(arena, clean);
-                    try hidden_map.put(lower_key, {});
-                }
-            }
-        }
-        var filtered_langs: std.ArrayList(git_stats.models.LanguageStat) = .empty;
-        for (user_langs.languages) |lang| {
-            const lower_name = try std.ascii.allocLowerString(arena, lang.name);
-            if (!hidden_map.contains(lower_name)) {
-                try filtered_langs.append(arena, lang);
-            }
-        }
-        const filtered_stats = git_stats.models.UserStats{
-            .username = user_langs.username,
-            .total_bytes = user_langs.total_bytes,
-            .languages = filtered_langs.items,
-        };
+        const filtered_stats = try withoutHidden(arena, user_langs, cli.hide);
         return try svg_renderer.renderSVG(arena, &filtered_stats, .{
             .theme = active_theme,
             .card_width = slot_w,
@@ -496,6 +547,30 @@ pub fn main(init: std.process.Init) !void {
             out_file, username, layout.canvas_w, layout.canvas_h, layout.slots.len,
         });
         return;
+    }
+
+    if (sculpt.Style.parse(cli.style)) |style| {
+        const svg_content = renderSculpted(arena, &client, username, auth_token, cli, .{
+            .theme = active_theme,
+            .style = style,
+            .size = sculpt.Size.parse(cli.size),
+            .border_radius = cli.corner orelse 14,
+            .hide_border = cli.hide_border,
+            .animate = cli.animate,
+        }, excluded_repos.items) catch |err| {
+            std.debug.print("❌ Error generating the {s} card: {}\n", .{ cli.card, err });
+            return err;
+        };
+        const out_file = if (std.mem.eql(u8, cli.output, "languages.svg")) try std.fmt.allocPrint(arena, "{s}.svg", .{cli.card}) else cli.output;
+        if (std.fs.path.dirname(out_file)) |dir| {
+            if (dir.len > 0 and !std.mem.eql(u8, dir, ".")) cwd.createDirPath(io, dir) catch {};
+        }
+        try cwd.writeFile(io, .{ .sub_path = out_file, .data = svg_content });
+        std.debug.print("✅ Generated the {s} {s} card '{s}' for '{s}'\n", .{ cli.style, cli.card, out_file, username });
+        return;
+    } else if (!std.mem.eql(u8, cli.style, "classic")) {
+        std.debug.print("❌ Unknown style '{s}'. Use 3d, 2d or classic.\n", .{cli.style});
+        return error.UnknownStyle;
     }
 
     // Check if generating streak card

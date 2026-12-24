@@ -1,12 +1,17 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Monitor, Moon, Smartphone, Sun } from 'lucide-react'
 import { profilePreview } from '../services/profilePreview'
-import { cardSize } from '../services/profileConfig'
+import { CELL, cardSize, usesCells } from '../services/profileConfig'
 
 // Height of the README section at a given width, so the frame never scrolls.
 function estimateHeight(config, width) {
   const inner = width - 48
   let h = 48
+  if (usesCells(config)) {
+    const cell = inner / 2 * CELL.height / CELL.width
+    for (const row of config.layout) if (row.cards.some(Boolean)) h += cell * (row.cards.length === 3 && row.cards.every(Boolean) ? 2 : row.cards.length === 3 ? Math.ceil(row.cards.filter(Boolean).length / 2) : 1)
+    return Math.ceil(h + 16)
+  }
   for (const row of config.layout) {
     const cards = row.cards.filter(Boolean)
     if (!cards.length) continue
@@ -15,7 +20,7 @@ function estimateHeight(config, width) {
     if (row.type === 'stack') {
       const [top, bottom, tall] = row.cards
       const left = [top, bottom].filter(Boolean).length * inner * 0.5 * 180 / 424
-      const right = tall ? inner * 0.48 * cardSize(tall, config).height / 400 : 0
+      const right = tall ? inner * 0.43 * cardSize(tall, config).height / 400 : 0
       h += Math.max(left, right)
     }
     h += 24
@@ -54,6 +59,6 @@ export default function ReadmePreview({ config, data, engine }) {
         {result && <iframe title="README preview" sandbox="" srcDoc={result.document} style={{ width, height, transform: `scale(${scale})` }} />}
       </div>
     </div>
-    <p className="hint">This is the exact markup your README will get. Widths are percentages, so rows shrink together instead of wrapping.{result?.failures.length ? ` ${result.failures.length} card${result.failures.length > 1 ? 's show' : ' shows'} a placeholder here because the preview has no data for ${result.failures.length > 1 ? 'them' : 'it'}; the published card uses your real data.` : ''}</p>
+    <p className="hint">This is the exact markup your README will get. Widths are percentages, so rows shrink together instead of wrapping.{result?.samples.length ? ` ${result.samples.length} of these cards use sample numbers. Your published cards always use your own data.` : ''}</p>
   </div>
 }

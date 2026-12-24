@@ -13,6 +13,11 @@ pub const velocity = @import("renderer/velocity.zig");
 pub const milestones = @import("renderer/milestones.zig");
 pub const bento = @import("renderer/bento.zig");
 pub const icons = @import("renderer/icons.zig");
+pub const sculpt = @import("renderer/sculpt.zig");
+
+test {
+    _ = sculpt;
+}
 
 test "stats score ring is exact at zero, three quarters, and full score" {
     const a = std.testing.allocator;

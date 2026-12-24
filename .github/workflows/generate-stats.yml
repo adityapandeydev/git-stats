@@ -52,11 +52,8 @@ jobs:
             --username="${{ github.repository_owner }}" \
             --langs-count=14 \
             --theme="tokyonight" \
-            --layout="standard" \
-            --columns=2 \
-            --card-width=400 \
-            --card-height=364 \
-            --border-radius=4.5 \
+            --style=2d \
+            --size=tall \
             --hide="jupyter notebook,qml,javascript,html,css,tex,nsis" \
             --output="generated/languages.svg"
 
@@ -64,9 +61,7 @@ jobs:
           ./zig-out/bin/git_stats --streak \
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
-            --card-width=424 \
-            --card-height=180 \
-            --border-radius=4.5 \
+            --style=2d \
             --output="generated/streak.svg"
 
           # 4. Generate Developer Stats Card (Rating Ring + 2x2 Matrix)
@@ -74,9 +69,7 @@ jobs:
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
             --timeframe="all-time" \
-            --card-width=424 \
-            --card-height=180 \
-            --border-radius=4.5 \
+            --style=2d \
             --output="generated/stats.svg"
 
           # 5. Generate Commit Rhythm Card (24h x 7d Matrix + Circadian Split)
@@ -84,18 +77,14 @@ jobs:
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
             --tz=5.5 \
-            --card-width=424 \
-            --card-height=180 \
-            --border-radius=4.5 \
+            --style=2d \
             --output="generated/rhythm.svg"
 
           # 6. Generate Developer DNA Radar Card (5-Axis Polyglot Radar)
           ./zig-out/bin/git_stats --radar \
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
-            --card-width=424 \
-            --card-height=180 \
-            --border-radius=4.5 \
+            --style=2d \
             --hide="jupyter notebook,qml,javascript,html,css,tex,nsis" \
             --output="generated/radar.svg"
 
@@ -103,19 +92,18 @@ jobs:
           ./zig-out/bin/git_stats --velocity \
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
-            --card-width=424 \
-            --card-height=180 \
-            --border-radius=4.5 \
+            --style=2d \
             --output="generated/velocity.svg"
 
           # 8. Generate Career Milestones & Achievements Card (Trophies & Badges)
           ./zig-out/bin/git_stats --milestones \
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
-            --card-width=424 \
-            --card-height=180 \
-            --border-radius=4.5 \
+            --style=2d \
             --output="generated/milestones.svg"
+
+          # 9. Combine streak, stats and languages into one image for the profile README
+          node action/compose.mjs generated/profile.svg generated/streak.svg generated/stats.svg generated/languages.svg
 
 
       - name: Commit and Push Updated Cards

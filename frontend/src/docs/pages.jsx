@@ -13,8 +13,8 @@ export const PAGES = [
       </Section>
       <Section title="Three steps">
         <ol className="steps-list">
-          <li><div><strong>Profile.</strong> Enter your GitHub username. Studio previews your cards with your data. Without a token, only languages and Developer DNA can use real data; the others show samples until you publish.</div></li>
-          <li><div><strong>Design.</strong> Drag cards into rows, pick a theme and adjust card settings. Switch to <em>On GitHub</em> to see the exact result at desktop and phone widths.</div></li>
+          <li><div><strong>Profile.</strong> Pick a look, 3D or 2D, and enter your GitHub username. Without a token, only languages and Developer DNA can preview your real data. The others are marked <em>Sample</em> and use your data once you publish.</div></li>
+          <li><div><strong>Design.</strong> Start from a ready-made layout or drag cards into rows, then pick a theme and adjust card settings. Undo takes back any change. Switch to <em>On GitHub</em> to see the exact result at desktop and phone widths.</div></li>
           <li><div><strong>Publish.</strong> Studio opens GitHub with the workflow file already filled in. Click <em>Commit changes</em>. Your cards appear a minute or two later.</div></li>
         </ol>
         <Callout>Don't have a profile repository yet? Create a public repository with exactly your username as its name. Studio's Publish step links straight to it.</Callout>
@@ -56,10 +56,18 @@ export const PAGES = [
       <Section title="Row types">
         <table><thead><tr><th>Row</th><th>Holds</th></tr></thead><tbody>
           <tr><td>Two cards</td><td>Any two standard cards, side by side.</td></tr>
-          <tr><td>Full width</td><td>Streak, rhythm or milestones, drawn 840 px wide.</td></tr>
-          <tr><td>Stacked + languages</td><td>Two cards stacked on the left and Top languages on the right. The languages card is sized to match the stack.</td></tr>
+          <tr><td>Full width</td><td>One card across the whole row: streak, rhythm, milestones or Developer DNA.</td></tr>
+          <tr><td>Two + tall languages</td><td>Two cards stacked beside a tall Top languages card of exactly the same height. Use the swap button to choose the side.</td></tr>
         </tbody></table>
         <p style={{ marginTop: 12 }}>GitHub removes CSS from READMEs, so GitStats lays out cards with percentage widths. Rows shrink together instead of wrapping onto new lines, whatever the screen size.</p>
+      </Section>
+      <Section title="Styles">
+        <table><thead><tr><th>Style</th><th>What it looks like</th></tr></thead><tbody>
+          <tr><td>3D</td><td>Every card is an object built from your numbers, such as a tower for each hour you commit.</td></tr>
+          <tr><td>2D</td><td>The same ideas as flat, graphic shapes.</td></tr>
+          <tr><td>Classic</td><td>The original, more compact cards.</td></tr>
+        </tbody></table>
+        <p style={{ marginTop: 12 }}>To mix 2D and 3D, select a card on the layout and choose its own style in the settings. Classic can't be mixed, because its cards have a different shape.</p>
       </Section>
       <Section title="Changing your design later">
         <ol className="steps-list">

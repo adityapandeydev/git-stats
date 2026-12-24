@@ -1,11 +1,16 @@
-import { useState } from 'react'
-import { ArrowRight, Check, ChevronDown, CircleAlert, KeyRound, LoaderCircle, Lock, User } from 'lucide-react'
-import { CARDS } from '../services/profileConfig'
+import { useMemo, useState } from 'react'
+import { ArrowRight, Check, ChevronDown, CircleAlert, KeyRound, LoaderCircle, User } from 'lucide-react'
+import { CARDS, STYLES } from '../services/profileConfig'
+import { switchStyle } from '../services/layoutOps'
+import { lookImage } from '../services/profilePreview'
 
-export default function ProfileStep({ username, onUsername, token, onToken, data, load, onLoad, onSample, onNext }) {
+const LOOKS = STYLES.filter(style => style.id !== 'classic')
+
+export default function ProfileStep({ config, setConfig, engine, username, onUsername, token, onToken, data, load, onLoad, onSample, onNext }) {
   const [tokenDraft, setTokenDraft] = useState(token)
   const loading = load.status === 'loading'
   const live = data?.source && data.source !== 'demo'
+  const looks = useMemo(() => engine ? Object.fromEntries(LOOKS.map(({ id }) => [id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(lookImage(engine, config, id, data))}`])) : {}, [engine, config, data])
   const submit = event => {
     event.preventDefault()
     onToken(tokenDraft.trim())
@@ -49,14 +54,24 @@ export default function ProfileStep({ username, onUsername, token, onToken, data
         {live && data.avatarUrl ? <img className="avatar" src={data.avatarUrl} alt="" /> : <div className="avatar" />}
         <div><strong>{live ? data.name : 'Sample developer'}</strong><span>{live ? `@${data.login}` : 'Load a profile to replace the sample'}</span></div>
       </div>
-      <div className="coverage">
+      {live && <div className="coverage">
         {CARDS.map(card => {
           const real = live && data.available.includes(card.id)
-          return <div key={card.id} className={real ? 'yes' : ''} title={real ? 'Your data' : 'Sample data'}>{real ? <Check size={14} /> : <Lock size={14} />}{card.name}</div>
+          return <div key={card.id} className={real ? 'yes' : ''} title={real ? 'Your data' : 'Sample data'}>{real && <Check size={14} />}{card.name}{!real && <small>Sample</small>}</div>
         })}
-      </div>
+      </div>}
       <p className="hint">{live ? data.notes?.[0] : 'You can design with sample data and publish anyway. Your published cards always use your real data.'}</p>
       <div className="step-footer"><button type="button" className="btn" onClick={onNext}>Design with {live ? 'this data' : 'sample data'} <ArrowRight size={16} className="nudge" /></button></div>
     </aside>
+
+    <section className="looks" aria-label="Pick a look">
+      <div><h2>Pick a look</h2><p className="hint">You can change it at any time, or mix both. Four more cards and a classic style are waiting in the next step.</p></div>
+      <div className="looks-grid" role="group" aria-label="Card style">
+        {LOOKS.map(({ id, name }) => <button key={id} type="button" className="look" aria-pressed={config.style === id} onClick={() => setConfig(c => (c.style === id ? c : switchStyle(c, id)))}>
+          {looks[id] ? <img src={looks[id]} alt={`Streak, stats and languages cards in ${name}`} /> : <span className="card-loading" />}
+          <span className="look-name">{config.style === id && <Check size={15} />}{name}</span>
+        </button>)}
+      </div>
+    </section>
   </div>
 }
