@@ -50,11 +50,11 @@ jobs:
           # 2. Generate Languages Card
           ./zig-out/bin/git_stats --generate \
             --username="${{ github.repository_owner }}" \
-            --langs-count=14 \
+            --langs-count=18 \
             --theme="tokyonight" \
             --style=2d \
             --size=tall \
-            --hide="jupyter notebook,qml,javascript,html,css,tex,nsis" \
+            --hide="jupyter notebook,qml,javascript,html,css,tex,nsis,jinja" \
             --output="generated/languages.svg"
 
           # 3. Generate Streak Card (with 14-day momentum sparkline)
@@ -85,7 +85,7 @@ jobs:
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
             --style=2d \
-            --hide="jupyter notebook,qml,javascript,html,css,tex,nsis" \
+            --hide="jupyter notebook,qml,javascript,html,css,tex,nsis,jinja" \
             --output="generated/radar.svg"
 
           # 7. Generate PR Velocity & Impact Card (Turnaround + Impact Matrix)

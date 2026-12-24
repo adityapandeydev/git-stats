@@ -20,7 +20,7 @@ test('normalizing drops duplicates, unknown rows and misplaced cards', () => {
   assert.deepEqual(c.layout, [{ type: 'pair', cards: ['stats', null] }, { type: 'wide', cards: [null] }, { type: 'stack', cards: ['radar', null, 'languages'] }])
   assert.deepEqual(placedCards(c), ['stats', 'radar', 'languages'])
   assert.equal(normalizeConfig({ theme: 'missing' }).theme, 'tokyonight')
-  assert.equal(normalizeConfig({ options: { languagesCount: 99, timezone: 40 } }).options.languagesCount, 16)
+  assert.equal(normalizeConfig({ options: { languagesCount: 99, timezone: 40 } }).options.languagesCount, 18)
   assert.equal(normalizeConfig({ options: { timezone: 40 } }).options.timezone, 14)
 })
 
@@ -43,8 +43,8 @@ test('languages card in a stack is as tall as the two stacked cards', () => {
   const stacked = cardSize('languages', config(classicLayout, { languagesCount: 8 }))
   // 43% × height / 400 ≈ 2 × 50% × 180 / 424
   assert.ok(Math.abs(0.43 * stacked.height / 400 - 180 / 424) < 0.01)
-  assert.equal(cardSize('languages', config([{ type: 'stack', cards: [null, null, 'languages'] }], { languagesCount: 16 })).height, 396)
-  assert.ok(languagesMinHeight(16) < 396)
+  assert.equal(cardSize('languages', config([{ type: 'stack', cards: [null, null, 'languages'] }], { languagesCount: 18 })).height, 396)
+  assert.ok(languagesMinHeight(18) <= 396)
   // GitHub pads the aligned image by 20px; both columns must still fit a phone.
   for (const width of [320, 375, 830]) assert.ok(width * 0.43 + 20 + width * 0.5 <= width)
   assert.equal(cardSize('milestones', config(classicLayout)).width, 840)

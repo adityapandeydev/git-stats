@@ -716,6 +716,10 @@ fn treemap(langs: []const Lang, area: Tile, out: []Tile) void {
     }
 }
 
+/// The most languages any card shows. The tall 2D card fits eight tiles and two
+/// rows of five.
+pub const max_languages = 18;
+
 pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0: Options, limit: usize) ![]const u8 {
     var o = o0;
     if (o.size == .wide) o.size = .standard;
@@ -724,7 +728,7 @@ pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0:
     const tall = o.size == .tall;
     const pal = Pal.from(o.theme);
     // The standard cell has room for twelve labels.
-    var store: [16]Lang = undefined;
+    var store: [max_languages]Lang = undefined;
     const n = @min(stats.languages.len, @min(@max(limit, 6), if (tall) store.len else 12));
     var total: f64 = 0;
     for (stats.languages[0..n]) |l| total += num(l.size);
@@ -754,7 +758,7 @@ pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0:
         // Languages too small for a readable tile move to a row of dots.
         const floor: f64 = if (tall) 0.014 else 0.026;
         const top: f64 = if (tall) 58 else 48;
-        var tiles: [16]Tile = undefined;
+        var tiles: [max_languages]Tile = undefined;
         var big: usize = langs.len;
         while (big > 0) : (big -= 1) {
             // The tall card has room for a second row of small languages.
@@ -792,7 +796,7 @@ pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0:
     try cv.w.writeAll("<defs>");
     for (langs, 0..) |l, i| try cv.gradient(i, l.color, !tall);
     try cv.w.writeAll("</defs>");
-    var sizes: [16]f64 = undefined;
+    var sizes: [max_languages]f64 = undefined;
     if (tall) {
         // A standing core sample with a labelled leader for every layer.
         const cx: f64 = 130;
@@ -802,7 +806,7 @@ pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0:
         const top: f64 = 50;
         const room: f64 = 508 - gap * num(langs.len - 1);
         layerSizes(langs, room, 6, &sizes);
-        var ys: [16]f64 = undefined;
+        var ys: [max_languages]f64 = undefined;
         var y = top;
         for (langs, 0..) |_, i| {
             ys[i] = y;
@@ -810,7 +814,7 @@ pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0:
         }
         try cv.text(262, 44, "Most used languages", 16, p.text, .{ .w = 700 });
         const step = @min(34, 494 / num(@max(1, langs.len - 1)));
-        var labels: [16]f64 = undefined;
+        var labels: [max_languages]f64 = undefined;
         for (0..langs.len) |i| labels[i] = @max(ys[i] + sizes[i] / 2 + 10, if (i > 0) labels[i - 1] + step else 84);
         var lim: f64 = 580;
         var k = langs.len;
@@ -856,7 +860,7 @@ pub fn renderLanguages(a: std.mem.Allocator, stats: *const models.UserStats, o0:
         const gap: f64 = 5;
         const x_left: f64 = 27 + rx;
         layerSizes(langs, 428 - 2 * rx - gap * num(langs.len - 1), 5, &sizes);
-        var xs: [16]f64 = undefined;
+        var xs: [max_languages]f64 = undefined;
         var x = x_left;
         for (langs, 0..) |_, i| {
             xs[i] = x;

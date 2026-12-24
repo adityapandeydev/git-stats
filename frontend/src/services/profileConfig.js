@@ -119,7 +119,7 @@ export function normalizeConfig(input = {}) {
   })
   const o = { ...DEFAULT_OPTIONS, ...(input.options || {}) }
   const options = {
-    languagesCount: Math.round(clamp(o.languagesCount, 6, 16, 12)),
+    languagesCount: Math.round(clamp(o.languagesCount, 6, 18, 12)),
     hideLanguages: singleLine(o.hideLanguages),
     excludeRepos: singleLine(o.excludeRepos),
     timezone: clamp(o.timezone, -12, 14, 0),
