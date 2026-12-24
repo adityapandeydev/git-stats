@@ -61,7 +61,7 @@ jobs:
           ./zig-out/bin/git_stats --streak \
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
-            --style=3d \
+            --style=2d \
             --output="generated/streak.svg"
 
           # 4. Generate Developer Stats Card (Rating Ring + 2x2 Matrix)
@@ -84,7 +84,7 @@ jobs:
           ./zig-out/bin/git_stats --radar \
             --username="${{ github.repository_owner }}" \
             --theme="tokyonight" \
-            --style=2d \
+            --style=3d \
             --hide="jupyter notebook,qml,javascript,html,css,tex,nsis,jinja" \
             --output="generated/radar.svg"
 
@@ -105,7 +105,7 @@ jobs:
           # 9. Combine five cards into one image for the profile README
           node action/compose.mjs generated/profile.svg \
             generated/streak.svg,generated/stats.svg,generated/languages.svg \
-            generated/rhythm.svg,generated/velocity.svg
+            generated/radar.svg,generated/velocity.svg
 
 
       - name: Commit and Push Updated Cards
