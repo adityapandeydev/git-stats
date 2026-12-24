@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_CONFIG, MARKER_END, MARKER_START, cardArgs, cardSize, compileReadme, compileWorkflow, composeGroup, rowImages, languagesMinHeight, normalizeConfig, placedCards, publishLinks, slotAccepts, updateReadmeSection, validUsername } from '../src/services/profileConfig.js'
+import { DEFAULT_CONFIG, MARKER_END, MARKER_START, cardArgs, cardSize, compileReadme, compileWorkflow, composeGroup, composeRows, rowImages, languagesMinHeight, normalizeConfig, placedCards, publishLinks, slotAccepts, updateReadmeSection, validUsername } from '../src/services/profileConfig.js'
 
 const config = (layout, options = {}, rest = { style: 'classic', radius: 4.5 }) => normalizeConfig({ ...DEFAULT_CONFIG, ...rest, layout, options: { ...DEFAULT_CONFIG.options, ...options } })
 const classicLayout = [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }, { type: 'pair', cards: ['radar', 'rhythm'] }, { type: 'wide', cards: ['milestones'] }]
@@ -134,6 +134,9 @@ test('a combined image puts languages on the chosen side', () => {
   const svg = id => `<svg xmlns="x" data-id="${id}"></svg>`
   const cards = ['streak', 'stats', 'languages']
   assert.match(composeGroup({ cards }, svg), /<svg x="0" y="0" [^>]*streak.*<svg x="0" y="316" [^>]*stats.*<svg x="496" y="0" [^>]*languages/)
+  const profile = composeRows([{ type: 'stack', cards }, { type: 'pair', cards: ['rhythm', 'velocity'] }, { type: 'wide', cards: ['radar'] }], id => `<svg id="${id}"></svg>`)
+  assert.match(profile, /viewBox="0 0 992 1264"/)
+  assert.match(profile, /x="0" y="632" id="rhythm".*x="496" y="632" id="velocity".*x="0" y="948" id="radar"/)
   assert.match(composeGroup({ cards, side: 'left' }, svg), /<svg x="496" y="0" [^>]*streak.*<svg x="496" y="316" [^>]*stats.*<svg x="0" y="0" [^>]*languages/)
 })
 

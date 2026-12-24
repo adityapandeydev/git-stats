@@ -21,6 +21,14 @@
 <img src="preview/2d/velocity.svg" width="50%" align="top" alt="Pull requests card in 2D" /><img src="preview/2d/milestones.svg" width="50%" align="top" alt="Milestones card in 2D" />
 </p>
 
+### Mixed
+
+3D and 2D share one grid, so you can combine them in one profile.
+
+<p align="center">
+<img src="preview/mixed/profile.svg" width="100%" alt="A profile with five cards: streak and pull requests in 3D; stats, languages and commit rhythm in 2D" />
+</p>
+
 <sub>All examples show a made-up sample developer.</sub>
 
 ## Get started
@@ -28,7 +36,7 @@
 No installs, no fork, and no token required.
 
 1. **Open [GitStats Studio](https://adityapandeydev.github.io/git-stats/)** and enter your GitHub username.
-2. **Design.** Pick 3D, 2D or Classic, start from a ready-made layout or drag cards into rows, choose a theme, and check how it looks on desktop and phone.
+2. **Design.** Pick 3D, 2D, Mixed or Classic, start from a ready-made layout or drag cards into rows, choose a theme, and check how it looks on desktop and phone.
 3. **Publish.** Studio opens GitHub with one workflow file already filled in. Click **Commit changes**.
 
 Your cards appear on your profile a minute or two later.

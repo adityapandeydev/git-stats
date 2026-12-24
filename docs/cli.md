@@ -49,10 +49,10 @@ These cards share one grid, so `--size` replaces `--card-width` and `--card-heig
 
 The gap between cards is part of each image, so place images next to each other with no space between the tags. `--theme`, the colour overrides, `--border-radius` (default 14), `--hide-border` and `--animate=false` all apply. `--title`, `--hide-title`, `--layout`, `--columns` and bento grids are classic only.
 
-To show a tall languages card beside two stacked cards, combine them into one image. GitHub adds padding to aligned images, so three separate files don't line up:
+To show a tall languages card beside two stacked cards, combine them into one image. GitHub adds padding to aligned images, so separate files don't line up. Each argument after the output is a row: one wide card, two normal cards, or two normal cards and a tall one. Put `left:` before a row to move its tall card to the left. 2D and 3D cards can be mixed:
 
 ```powershell
-node action/compose.mjs generated/profile.svg generated/streak.svg generated/stats.svg generated/languages.svg right
+node action/compose.mjs generated/profile.svg generated/streak.svg,generated/stats.svg,generated/languages.svg generated/rhythm.svg,generated/velocity.svg
 ```
 
 ### Classic language layouts

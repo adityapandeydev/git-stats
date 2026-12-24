@@ -1,5 +1,6 @@
 import { DEFAULT_CONFIG, cardById, cardSize, compileReadme, composeGroup, normalizeConfig, rowImages, usesCells } from './profileConfig.js'
 import { cardRequest } from './cardRequest.js'
+import { applyLook } from './layoutOps.js'
 import { renderNative } from './engine.js'
 import { DEMO_DATA } from './demo.js'
 
@@ -19,10 +20,14 @@ export function renderCard(engine, id, config, userData) {
   catch { return { svg: placeholder(id, config, 'Preview unavailable'), sample: false, failed: true } }
 }
 
-/** Streak, stats and languages as one picture, to compare styles. */
-export function lookImage(engine, config, style, userData) {
-  const look = normalizeConfig({ ...config, style, styles: {}, radius: DEFAULT_CONFIG.radius, layout: [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }] })
-  return composeGroup(look.layout[0], id => renderCard(engine, id, look, userData).svg)
+/** Streak, stats and languages as one picture, to compare looks. */
+export function lookImage(engine, config, look, userData) {
+  const styled = applyLook(normalizeConfig({ ...config, style: '3d', styles: {}, radius: DEFAULT_CONFIG.radius, layout: [{ type: 'stack', cards: ['streak', 'stats', 'languages'] }] }), look)
+  const card = id => renderCard(engine, id, styled, userData).svg
+  if (usesCells(styled)) return composeGroup(styled.layout[0], card)
+  // Classic cards have their own sizes; centre them in a picture of the same shape.
+  const at = (id, x, y) => card(id).replace('<svg ', `<svg x="${x}" y="${y}" `)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -84 872 556" role="img">${at('streak', 0, 0)}${at('stats', 0, 208)}${at('languages', 440, 0)}</svg>`
 }
 
 // The exported markup decides order, floats and widths; only image sources

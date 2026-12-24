@@ -30,7 +30,8 @@ test('cards without profile data show the sample developer and say so', () => {
 })
 
 test('look pictures follow the requested style whatever the layout is', () => {
-  for (const style of ['3d', '2d']) assert.match(lookImage(engine, { ...config, layout: [] }, style, DEMO_DATA), /viewBox="0 0 992 632"/)
+  for (const look of ['3d', '2d', 'mixed']) assert.match(lookImage(engine, { ...config, layout: [] }, look, DEMO_DATA), /viewBox="0 0 992 632"/)
+  assert.match(lookImage(engine, config, 'classic', DEMO_DATA), /Most Used Languages/)
 })
 
 test('light mode and empty layouts stay usable', () => {

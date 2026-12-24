@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, CircleAlert, Eye, LayoutGrid, LoaderCircle, Plus, RotateCcw, Trash2, Undo2, User, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, CircleAlert, Eye, LayoutGrid, LoaderCircle, Move, Plus, RotateCcw, Trash2, Undo2, User, X } from 'lucide-react'
 import { CARDS, PRESETS, ROW_TYPES, STYLES, cardById, cardStyle, formatOffset, slotAccepts, usesCells } from '../services/profileConfig'
-import { addRow, applyPreset, autoPlace, canPlace, deleteRow, findCard, moveRow, placeCard, removeCard, swapSides, switchStyle } from '../services/layoutOps'
+import { LOOKS, addRow, applyLook, applyPreset, autoPlace, canPlace, deleteRow, findCard, lookOf, moveRow, placeCard, removeCard, swapSides } from '../services/layoutOps'
 import { isListed, toggleName, visibleLanguages } from '../services/cardRequest'
-import { renderCard } from '../services/profilePreview'
+import { lookImage, renderCard } from '../services/profilePreview'
 import { THEMES } from '../constants/themes'
 import NumberField from '../components/NumberField'
 import ReadmePreview from './ReadmePreview'
@@ -16,7 +16,8 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
   const [dragging, setDragging] = useState(null)
   const [over, setOver] = useState(null)
   const [armed, setArmed] = useState(null)
-  const { layout, style } = config
+  const { layout, style, theme, options } = config
+  const look = lookOf(config)
   const cells = usesCells(config)
   const setLayout = fn => setConfig(c => ({ ...c, layout: fn(c.layout) }))
   const active = dragging || armed
@@ -39,6 +40,10 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
 
   // One render per card per change; the palette and the canvas share it.
   const images = useMemo(() => engine ? Object.fromEntries(CARDS.map(c => [c.id, toUrl(renderCard(engine, c.id, config, data).svg)])) : {}, [engine, config, data])
+  // Pictures for the look switcher; they don't depend on the layout.
+  const looks = useMemo(() => engine ? Object.fromEntries(LOOKS.map(({ id }) => [id, toUrl(lookImage(engine, { theme, options }, id, data))])) : {}, [engine, theme, options, data])
+  const add = id => { setLayout(l => autoPlace(l, id, style)); setSelected(id); setArmed(null) }
+  const setCardStyle = (id, own) => setConfig(c => ({ ...c, styles: { ...c.styles, [id]: own } }))
   const drop = (r, s) => {
     if (!active || !canPlace(layout, active, r, s, style)) return
     setLayout(l => placeCard(l, active, r, s, style))
@@ -58,16 +63,16 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
       <div className="palette-list">
         {CARDS.map(card => {
           const placed = Boolean(findCard(layout, card.id))
-          return <button key={card.id} type="button" className={`chip ${placed ? 'placed' : ''} ${armed === card.id ? 'armed' : ''}`} {...(placed ? {} : dragProps(card.id))}
-            onClick={() => { if (placed) setSelected(card.id); else setArmed(armed === card.id ? null : card.id) }}
-            onDoubleClick={() => { if (!placed) { setLayout(l => autoPlace(l, card.id, style)); setSelected(card.id); setArmed(null) } }}
-            aria-pressed={armed === card.id} aria-label={`${card.name}${placed ? ', on your layout' : ''}`}>
+          return <button key={card.id} type="button" className={`chip ${placed ? 'placed' : ''}`} {...(placed ? {} : dragProps(card.id))}
+            onClick={() => (placed ? setSelected(card.id) : add(card.id))}
+            aria-label={placed ? `${card.name}, on your layout` : `Add ${card.name}`}>
             {images[card.id] ? <img src={images[card.id]} alt="" /> : <span className="card-loading" style={{ width: 64 }} />}
             <span><strong>{card.name}</strong><small>{placed ? 'On layout' : fits(card.id, style)}</small></span>
+            {!placed && <Plus size={15} className="chip-add" />}
           </button>
         })}
       </div>
-      <p className="hint">{armed ? <>Now choose a highlighted slot. <button className="btn btn-sm btn-ghost" onClick={() => setArmed(null)}>Cancel</button></> : 'Drag a card onto the layout. On touch screens, tap a card and then a slot. Double-click to add it to the first free spot.'}</p>
+      <p className="hint">Click a card to add it, or drag it to the spot you want.</p>
     </aside>
 
     <section className="canvas" aria-label="Layout">
@@ -83,9 +88,15 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
         </div>
       </div>
       {engineError && <div className="notice error" role="alert"><CircleAlert size={16} />{engineError}</div>}
+      <div className="look-bar" role="group" aria-label="Look of all cards">
+        {LOOKS.map(l => <button key={l.id} type="button" className="look-option" aria-pressed={look === l.id} onClick={() => { if (look !== l.id) setConfig(c => applyLook(c, l.id)) }}>
+          {looks[l.id] ? <img src={looks[l.id]} alt="" /> : <span className="card-loading" />}<span>{l.name}</span>
+        </button>)}
+      </div>
       <div className="presets" role="group" aria-label="Ready-made layouts">
         {PRESETS.map(p => <button key={p.id} type="button" className="preset" aria-pressed={JSON.stringify(applyPreset(config, p).layout) === JSON.stringify(layout)} onClick={() => setConfig(c => applyPreset(c, p))}><LayoutIcon layout={p.layout} />{p.name}</button>)}
       </div>
+      {armed && <div className="notice moving" role="status"><Move size={16} /><span>Choose a highlighted spot for {cardById(armed).name}.</span><button className="btn btn-sm" onClick={() => setArmed(null)}>Cancel</button></div>}
       {view === 'github' ? <ReadmePreview key="preview" config={config} data={data} engine={engine} /> : <div className={`rows enter ${cells ? 'cells' : ''}`} key="layout">
         {!layout.length && <div className="empty-canvas"><LayoutGrid size={30} strokeWidth={1.5} /><h3>Start with a row</h3><p>Add a row below, then drag cards into it.</p></div>}
         {layout.map((row, r) => <div key={r} className={`row ${row.type} ${cells && row.side === 'left' ? 'flip' : ''}`}>
@@ -110,7 +121,10 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
                 {images[id] ? <img src={images[id]} alt={cardById(id).name} draggable="false" /> : <div className="card-loading"><LoaderCircle size={18} className="spin" /></div>}
                 {!isSample && images[id] && !data?.available.includes(id) && <span className="sample-tag" title="This preview uses sample numbers. Your published card uses your own data.">Sample</span>}
                 <button className="remove" aria-label={`Remove ${cardById(id).name}`} onClick={e => { e.stopPropagation(); setLayout(l => removeCard(l, id)); if (selected === id) setSelected(null) }}><Trash2 size={13} /></button>
-              </div> : <span>{active && ok ? 'Drop here' : slotHint(row.type, s, style)}</span>}
+                {cells && <div className="card-style" role="group" aria-label={`Style of ${cardById(id).name}`}>
+                  {STYLES.filter(o => o.id !== 'classic').map(o => <button key={o.id} aria-pressed={cardStyle(id, config) === o.id} onClick={e => { e.stopPropagation(); setSelected(id); setCardStyle(id, o.id) }}>{o.name}</button>)}
+                </div>}
+              </div> : active ? <span>{ok ? 'Drop here' : slotHint(row.type, s, style)}</span> : <EmptySlot row={r} slot={s} config={config} onPick={id => { setLayout(l => placeCard(l, id, r, s, style)); setSelected(id) }} />}
             </div>
           })}
         </div>)}
@@ -122,12 +136,6 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
 
     <aside className="panel panel-pad inspector" aria-label="Settings">
       <div>
-        <div className="panel-title">Style</div>
-        <div className="segmented fill" role="group" aria-label="Card style">
-          {STYLES.map(s => <button key={s.id} aria-pressed={style === s.id} onClick={() => { if (style !== s.id) setConfig(c => switchStyle(c, s.id)) }}>{s.name}</button>)}
-        </div>
-      </div>
-      <div>
         <div className="panel-title">Theme</div>
         <div className="themes">
           {THEMES.map(t => <button key={t.id} className="theme-swatch" aria-pressed={config.theme === t.id} onClick={() => setConfig(c => ({ ...c, theme: t.id }))}>
@@ -135,7 +143,7 @@ export default function DesignStep({ config, setConfig, data, engine, engineErro
           </button>)}
         </div>
       </div>
-      <CardSettings id={selected && findCard(layout, selected) ? selected : null} config={config} setConfig={setConfig} data={data} />
+      <CardSettings id={selected && findCard(layout, selected) ? selected : null} config={config} setConfig={setConfig} setCardStyle={setCardStyle} data={data} onMove={id => { setView('layout'); setArmed(id) }} />
       <div className="field">
         <label className="label" htmlFor="radius">Corner radius <span>all cards · px</span></label>
         <NumberField key={config.radius} id="radius" min={0} max={24} value={config.radius} onCommit={radius => setConfig(c => ({ ...c, radius }))} />
@@ -168,7 +176,15 @@ function LayoutIcon({ layout }) {
   </span>
 }
 
-function CardSettings({ id, config, setConfig, data }) {
+// An empty spot offers the cards that fit and aren't used yet.
+function EmptySlot({ row, slot, config, onPick }) {
+  const { layout, style } = config
+  const options = CARDS.filter(c => !findCard(layout, c.id) && canPlace(layout, c.id, row, slot, style))
+  if (!options.length) return <span>{slotHint(layout[row].type, slot, style)}</span>
+  return <div className="slot-options">{options.map(c => <button key={c.id} type="button" onClick={() => onPick(c.id)}><Plus size={12} /> {c.name}</button>)}</div>
+}
+
+function CardSettings({ id, config, setConfig, setCardStyle, data, onMove }) {
   const o = config.options
   const set = patch => setConfig(c => ({ ...c, options: { ...c.options, ...patch } }))
   if (!id) return <div className="settings"><h3>Card settings</h3><p className="hint">Select a card on the layout to change its settings.</p></div>
@@ -183,11 +199,11 @@ function CardSettings({ id, config, setConfig, data }) {
     <p className="hint">Comma-separated. Applies to both Top languages and Developer DNA.</p>
   </>
   return <div className="settings" key={id}>
-    <h3>{card.name}</h3>
+    <h3>{card.name}<button className="btn btn-sm btn-ghost" style={{ marginLeft: 'auto' }} onClick={() => onMove(id)}><Move size={13} /> Move</button></h3>
     <p>{card.blurb}</p>
     {usesCells(config) && <div className="field"><span className="label">Style of this card</span>
       <div className="segmented fill" role="group" aria-label="Style of this card">
-        {STYLES.filter(s => s.id !== 'classic').map(s => <button key={s.id} aria-pressed={cardStyle(id, config) === s.id} onClick={() => setConfig(c => ({ ...c, styles: { ...c.styles, [id]: s.id } }))}>{s.name}</button>)}
+        {STYLES.filter(s => s.id !== 'classic').map(s => <button key={s.id} aria-pressed={cardStyle(id, config) === s.id} onClick={() => setCardStyle(id, s.id)}>{s.name}</button>)}
       </div></div>}
     {id === 'languages' && <>
       <div className="field"><label className="label" htmlFor="count">Languages shown</label>
