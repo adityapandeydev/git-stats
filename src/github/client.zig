@@ -615,7 +615,7 @@ pub const Client = struct {
         }
 
         // 14-day momentum sparkline (last 14 days ending today)
-        var recent_14: [14]u32 = [_]u32{0} ** 14;
+        var recent_14: [14]u32 = @splat(0);
         var max_14: u32 = 0;
         var total_14: u32 = 0;
 
@@ -1103,7 +1103,7 @@ pub const Client = struct {
         const repos_val = user_val.object.get("repositories") orelse return error.NoRepositories;
         const nodes_val = repos_val.object.get("nodes") orelse return error.NoNodes;
 
-        var matrix: [7][24]u32 = [_][24]u32{[_]u32{0} ** 24} ** 7;
+        var matrix: [7][24]u32 = @splat(@splat(0));
         var total_commits: u64 = 0;
         var night_commits: u64 = 0;
         var day_commits: u64 = 0;

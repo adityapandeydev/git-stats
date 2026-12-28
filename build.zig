@@ -21,11 +21,7 @@ pub fn build(b: *std.Build) void {
     const run_cmd = b.addRunArtifact(exe);
     run_cmd.step.dependOn(b.getInstallStep());
     b.step("run", "Run the native CLI").dependOn(&run_cmd.step);
-    if (@hasDecl(std.Build.Step.Run, "addPassthruArgs")) {
-        @field(run_cmd, "addPassthruArgs")();
-    } else if (@hasField(std.Build, "args")) {
-        if (@field(b, "args")) |args| run_cmd.addArgs(args);
-    }
+    run_cmd.addPassthruArgs();
 
     const mod_tests = b.addTest(.{ .root_module = mod });
     const exe_tests = b.addTest(.{ .root_module = exe.root_module });

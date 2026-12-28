@@ -87,7 +87,7 @@ GitStats Studio (static site)          Your profile repository
                                          writes gitstats/*.svg and your README section
 ```
 
-The cards are drawn by a native **Zig 0.16.0** engine. Studio runs the same renderers compiled to WebAssembly, so the preview matches the published cards exactly. Nothing runs on a server.
+The cards are drawn by a native **Zig 0.17.1** engine. Studio runs the same renderers compiled to WebAssembly, so the preview matches the published cards exactly. Nothing runs on a server.
 
 ## Documentation
 

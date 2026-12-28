@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, normally **http://localhost:5173/**. `npm run dev` uses the checked-in `public/engine.wasm`, so UI work doesn't need Zig. After changing a renderer in `src/renderer/`, install **Zig 0.16.0**, run `npm run engine`, and refresh.
+Open the URL Vite prints, normally **http://localhost:5173/**. `npm run dev` uses the checked-in `public/engine.wasm`, so UI work doesn't need Zig. After changing a renderer in `src/renderer/`, install **Zig 0.17.1**, run `npm run engine`, and refresh.
 
 ## How it's organised
 

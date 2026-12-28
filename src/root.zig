@@ -306,7 +306,7 @@ test "stats: renderStatsSVG produces valid reimagined card with radial rating ri
 test "rhythm: renderRhythmSVG produces valid circadian punchcard matrix" {
     const allocator = std.testing.allocator;
 
-    var matrix: [7][24]u32 = [_][24]u32{[_]u32{0} ** 24} ** 7;
+    var matrix: [7][24]u32 = @splat(@splat(0));
     matrix[0][22] = 14;
     matrix[1][23] = 18;
     matrix[2][0] = 12;

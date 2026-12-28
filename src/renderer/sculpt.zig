@@ -911,8 +911,8 @@ pub fn renderRhythm(a: std.mem.Allocator, s: *const models.CommitRhythm, o: Opti
     var cv = try Canvas.open(&stream.writer, o, "rh", "Commit rhythm", if (empty) "No commits in the sampled repositories." else try std.fmt.bufPrint(&desc, "Commits by weekday and hour{s}{s}. Peak window {s}. {d} recent commits sampled.", .{ if (tz.len > 0) " in " else "", tz, s.peak_window_str, s.total_commits }), "");
     const p = cv.p;
     var peak: u32 = 0;
-    var hours = [_]f64{0} ** 24;
-    var days = [_]f64{0} ** 7;
+    var hours: [24]f64 = @splat(0);
+    var days: [7]f64 = @splat(0);
     for (s.matrix, 0..) |row, d| for (row, 0..) |v, h| {
         peak = @max(peak, v);
         hours[h] += num(v);
@@ -1040,7 +1040,7 @@ const domains = [5][]const u8{ "Systems", "Backend", "Frontend", "DevOps", "Data
 
 /// Whole percentages that always add up to 100 (largest remainder).
 fn wholeShares(v: [5]f64) [5]u32 {
-    var out = [_]u32{0} ** 5;
+    var out: [5]u32 = @splat(0);
     var total: f64 = 0;
     for (v) |x| total += if (std.math.isFinite(x)) @max(0, x) else 0;
     if (total <= 0) return out;
@@ -1463,7 +1463,7 @@ test "colours, shares and units stay well defined" {
     var sum: u32 = 0;
     for (wholeShares(.{ 33.4, 33.3, 33.3, 0, 0 })) |v| sum += v;
     try t.expectEqual(@as(u32, 100), sum);
-    try t.expectEqual([_]u32{0} ** 5, wholeShares(.{ 0, 0, 0, 0, 0 }));
+    try t.expectEqual(@as([5]u32, @splat(0)), wholeShares(.{ 0, 0, 0, 0, 0 }));
 }
 
 test "theme text stays readable on every built-in background" {

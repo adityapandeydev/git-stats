@@ -4,7 +4,7 @@ Thanks for helping. Small, focused pull requests are the easiest to review. For 
 
 ## Set up
 
-You need **Zig 0.16.0** and **Node 24**. No GitHub token is needed: Studio and the tests use a made-up sample developer.
+You need **Zig 0.17.1** and **Node 24**. No GitHub token is needed: Studio and the tests use a made-up sample developer.
 
 ```sh
 cd frontend

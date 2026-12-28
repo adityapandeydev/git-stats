@@ -4,7 +4,7 @@
 
 Most people don't need the CLI: the GitHub Action (`uses: adityapandeydev/git-stats@main`, set up from Studio) runs it for you. This page is for running the engine yourself.
 
-The engine requires **Zig 0.16.0**. Build from the repository root:
+The engine requires **Zig 0.17.1**. Build from the repository root:
 
 ```powershell
 zig build -Doptimize=ReleaseFast

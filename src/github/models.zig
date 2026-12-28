@@ -38,7 +38,7 @@ pub const StreakStats = struct {
     longest_streak_end: []const u8,
 
     // 14-day momentum sparkline
-    recent_14_days: [14]u32 = [_]u32{0} ** 14,
+    recent_14_days: [14]u32 = @splat(0),
     max_14_day_count: u32 = 0,
     total_14_day_count: u32 = 0,
 };
@@ -241,7 +241,7 @@ pub const OverallStats = struct {
 pub const CommitRhythm = struct {
     username: []const u8,
     // 7 days (0=Mon .. 6=Sun) x 24 hours (0..23)
-    matrix: [7][24]u32 = [_][24]u32{[_]u32{0} ** 24} ** 7,
+    matrix: [7][24]u32 = @splat(@splat(0)),
     total_commits: u64 = 0,
     night_commits: u64 = 0, // 20:00 to 05:00
     day_commits: u64 = 0,   // 05:00 to 20:00
